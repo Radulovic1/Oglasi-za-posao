@@ -1,0 +1,55 @@
+C:\Users\PC\Desktop\WebShop\Core\bin\Debug\net7.0\Core.deps.json
+C:\Users\PC\Desktop\WebShop\Core\bin\Debug\net7.0\Core.dll
+C:\Users\PC\Desktop\WebShop\Core\bin\Debug\net7.0\Core.pdb
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\Core.AssemblyInfoInputs.cache
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\Core.AssemblyInfo.cs
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\Core.dll
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\refint\Core.dll
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\Core.pdb
+C:\Users\PC\Desktop\WebShop\Core\obj\Debug\net7.0\ref\Core.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\bin\Debug\net7.0\Core.deps.json
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\bin\Debug\net7.0\Core.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\bin\Debug\net7.0\Core.pdb
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.AssemblyInfoInputs.cache
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.AssemblyInfo.cs
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\refint\Core.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.pdb
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\ref\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\bin\Debug\net7.0\Core.deps.json
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\bin\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\bin\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.AssemblyInfo.cs
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\refint\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\Core\obj\Debug\net7.0\ref\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\bin\Debug\net7.0\Core.deps.json
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\bin\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\bin\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\Core.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\Core.AssemblyInfo.cs
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\refint\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\Core\obj\Debug\net7.0\ref\Core.dll
+C:\Users\user\Desktop\OglasiZaPosao\Core\bin\Debug\net7.0\Core.deps.json
+C:\Users\user\Desktop\OglasiZaPosao\Core\bin\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\OglasiZaPosao\Core\bin\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\Core.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\Core.AssemblyInfo.cs
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\refint\Core.dll
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\OglasiZaPosao\Core\obj\Debug\net7.0\ref\Core.dll

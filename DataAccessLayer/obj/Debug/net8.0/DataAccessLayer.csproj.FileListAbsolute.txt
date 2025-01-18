@@ -1,0 +1,17 @@
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\bin\Debug\net8.0\DataAccessLayer.deps.json
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\bin\Debug\net8.0\DataAccessLayer.dll
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\bin\Debug\net8.0\DataAccessLayer.pdb
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\bin\Debug\net8.0\Core.dll
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\bin\Debug\net8.0\Entities.dll
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\bin\Debug\net8.0\Core.pdb
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\bin\Debug\net8.0\Entities.pdb
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.csproj.AssemblyReference.cache
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.AssemblyInfoInputs.cache
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.AssemblyInfo.cs
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.csproj.CoreCompileInputs.cache
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAcce.E67BD773.Up2Date
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.dll
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\refint\DataAccessLayer.dll
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.pdb
+C:\Users\PC\Desktop\WebShop\DataAccessLayer\obj\Debug\net8.0\ref\DataAccessLayer.dll

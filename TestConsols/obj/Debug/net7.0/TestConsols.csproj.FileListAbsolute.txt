@@ -1,0 +1,112 @@
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.exe
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.deps.json
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.runtimeconfig.json
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.pdb
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\System.Data.SqlClient.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win-arm64\native\sni.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win-x64\native\sni.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win-x86\native\sni.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\unix\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Core.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\DataAccessLayer.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Entities.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\DataAccessLayer.pdb
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Entities.pdb
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Core.pdb
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.csproj.AssemblyReference.cache
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfoInputs.cache
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfo.cs
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.csproj.CoreCompileInputs.cache
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.csproj.CopyComplete
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\refint\TestConsols.dll
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.pdb
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.genruntimeconfig.cache
+C:\Users\nastavnik\Downloads\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\ref\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.exe
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.deps.json
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.runtimeconfig.json
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\TestConsols.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\System.Data.SqlClient.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win-arm64\native\sni.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win-x64\native\sni.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win-x86\native\sni.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\unix\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\runtimes\win\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\DataAccessLayer.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Entities.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\DataAccessLayer.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Entities.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\bin\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.csproj.AssemblyReference.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfo.cs
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestCons.9B1B7772.Up2Date
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\refint\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\TestConsols.genruntimeconfig.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\WebShop\TestConsols\obj\Debug\net7.0\ref\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.exe
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.deps.json
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.runtimeconfig.json
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\System.Data.SqlClient.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win-arm64\native\sni.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win-x64\native\sni.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win-x86\native\sni.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\unix\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\DataAccessLayer.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Entities.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\DataAccessLayer.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Entities.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.csproj.AssemblyReference.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfo.cs
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestCons.9B1B7772.Up2Date
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\refint\TestConsols.dll
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.pdb
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.genruntimeconfig.cache
+C:\Users\user\Desktop\WebShop - Radna verzija 15.10.2024 (1)\OglasiZaPosao\TestConsols\obj\Debug\net7.0\ref\TestConsols.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.exe
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.deps.json
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.runtimeconfig.json
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\TestConsols.pdb
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\System.Data.SqlClient.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win-arm64\native\sni.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win-x64\native\sni.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win-x86\native\sni.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\unix\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\runtimes\win\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Core.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\DataAccessLayer.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Entities.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\DataAccessLayer.pdb
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Entities.pdb
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\bin\Debug\net7.0\Core.pdb
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.csproj.AssemblyReference.cache
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.AssemblyInfo.cs
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestCons.9B1B7772.Up2Date
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\refint\TestConsols.dll
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.pdb
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\TestConsols.genruntimeconfig.cache
+C:\Users\user\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net7.0\ref\TestConsols.dll
