@@ -1,0 +1,5 @@
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\netcoreapp3.1\BusinessLayer.csproj.AssemblyReference.cache
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\netcoreapp3.1\BusinessLayer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\netcoreapp3.1\BusinessLayer.AssemblyInfoInputs.cache
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\netcoreapp3.1\BusinessLayer.AssemblyInfo.cs
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\netcoreapp3.1\BusinessLayer.csproj.CoreCompileInputs.cache

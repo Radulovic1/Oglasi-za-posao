@@ -1,0 +1,101 @@
+﻿@page "/korisnici"
+@rendermode InteractiveServer
+@using Entities;
+@using BusinessLayer.Abstract;
+
+@inject IKorisnikBusiness KorisnikBusiness
+@inject NavigationManager navigate
+@inject IJSRuntime JS
+
+<PageTitle>Korisnici</PageTitle>
+
+<h1>Korisnici</h1>
+<div class="row">
+    <div class="col-md-6"></div>
+    <div class="col-md-6">
+        <button type="button" class="btn btn-warning px-5 my-4" @onclick="Add" style="float:right">Add</button>
+    </div>
+</div>
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Ime</th>
+            <th scope="col">Email</th>
+            <th scope="col">Lozinka</th>
+            <th scope="col">Tip</th>
+            <th scope="col">Opis</th>
+            <th scope="col">Vestine</th>
+            <th scope="col">Datum registracije</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        @foreach (Korisnik korisnik in ListaKorisnika!)
+        {
+            <tr>
+                <th scope="row">1</th>
+                <td>@korisnik.NazivKorisnika</td>
+                <td>@korisnik.EmailKorisnika</td>
+                <td>@korisnik.LozinkaKorisnika</td>
+                <td>
+                    @if (korisnik.TipKorisnika == "kandidat")
+                    {
+                        <span class="badge bg-primary">Kandidat</span>
+                    }
+                    else if (korisnik.TipKorisnika == "poslodavac")
+                    {
+                        <span class="badge bg-success">Poslodavac</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Nepoznato</span>
+                    }
+                </td>
+                <td>@korisnik.OpisKorisnika</td>
+                <td>@korisnik.VestineKorisnika</td>
+                <td>@korisnik.DatumRegistracije.ToString("dd.MM.yyyy")</td>
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+
+
+
+@code {
+
+    private List<Korisnik>? ListaKorisnika { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ListaKorisnika = KorisnikBusiness.GetKorisnici();
+    }
+
+    private void Edit(int id)
+    {
+        navigate.NavigateTo("/editKorisnik/" + id);
+    }
+
+    private void Delete(int id)
+    {
+        Korisnik korisnik = KorisnikBusiness.GetById(id);
+
+        var res = this.KorisnikBusiness.Delete(korisnik);
+        if (res.Success)
+        {
+            JS.InvokeVoidAsync("alert", res.Message);
+        }
+        else
+        {
+            JS.InvokeVoidAsync("alert", res.Message);
+        }
+        OnInitialized();
+
+    }
+    private void Add()
+    {
+        navigate.NavigateTo("/AddKorisnik");
+    }
+}

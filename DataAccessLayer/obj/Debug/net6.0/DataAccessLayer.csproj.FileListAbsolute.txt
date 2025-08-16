@@ -1,0 +1,17 @@
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\bin\Debug\net6.0\DataAccessLayer.deps.json
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\bin\Debug\net6.0\DataAccessLayer.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\bin\Debug\net6.0\DataAccessLayer.pdb
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\bin\Debug\net6.0\Core.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\bin\Debug\net6.0\Entities.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\bin\Debug\net6.0\Core.pdb
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\bin\Debug\net6.0\Entities.pdb
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAccessLayer.csproj.AssemblyReference.cache
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAccessLayer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAccessLayer.AssemblyInfoInputs.cache
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAccessLayer.AssemblyInfo.cs
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAccessLayer.csproj.CoreCompileInputs.cache
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAcce.E67BD773.Up2Date
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAccessLayer.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\refint\DataAccessLayer.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\DataAccessLayer.pdb
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net6.0\ref\DataAccessLayer.dll

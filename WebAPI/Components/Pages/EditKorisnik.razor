@@ -1,0 +1,75 @@
+﻿@page "/editKorisnik/{KorisnikId:int}"
+@using Entities;
+@using BusinessLayer.Abstract;
+@rendermode InteractiveServer
+@inject IKorisnikBusiness KorisnikBusiness
+@inject NavigationManager navigate
+
+<h3>Izmena korisnika</h3>
+
+@if (korisnik != null)
+{
+    <form>
+        <div class="mb-3">
+            <label for="nazivKorisnika" class="form-label">Ime korisnika</label>
+            <input type="text" @bind="korisnik.NazivKorisnika" class="form-control" id="nazivKorisnika" />
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" @bind="korisnik.EmailKorisnika" class="form-control" id="email" />
+        </div>
+
+        <div class="mb-3">
+            <label for="lozinka" class="form-label">Lozinka</label>
+            <input type="password" @bind="korisnik.LozinkaKorisnika" class="form-control" id="lozinka" />
+        </div>
+
+        <div class="mb-3">
+            <label for="tip" class="form-label">Tip korisnika</label>
+            <select class="form-select" id="tip" @bind="korisnik.TipKorisnika">
+                <option value="kandidat">Kandidat</option>
+                <option value="poslodavac">Poslodavac</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="opis" class="form-label">Opis</label>
+            <textarea class="form-control" @bind="korisnik.OpisKorisnika" id="opis"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="vestine" class="form-label">Veštine</label>
+            <input type="text" @bind="korisnik.VestineKorisnika" class="form-control" id="vestine" />
+        </div>
+
+        <button type="button" class="btn btn-primary" @onclick="Update">Sačuvaj</button>
+        <button type="button" class="btn btn-secondary ms-2" @onclick="Otkazi">Otkaži</button>
+    </form>
+}
+
+@code {
+    [Parameter]
+    public int KorisnikId { get; set; }
+
+    private Korisnik? korisnik;
+
+    protected override void OnInitialized()
+    {
+        korisnik = KorisnikBusiness.GetById(KorisnikId);
+    }
+
+    private void Update()
+    {
+        if (korisnik != null)
+        {
+            KorisnikBusiness.Update(korisnik);
+        }
+        navigate.NavigateTo("/korisnici");
+    }
+
+    private void Otkazi()
+    {
+        navigate.NavigateTo("/korisnici");
+    }
+}
