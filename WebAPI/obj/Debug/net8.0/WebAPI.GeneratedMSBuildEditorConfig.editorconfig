@@ -28,8 +28,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZGRLb3Jpc25pay5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/AddOglas.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZGRPZ2xhcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/DetaljiOglasa.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xEZXRhbGppT2dsYXNhLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/EditKorisnik.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFZGl0S29yaXNuaWsucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/EditOglas.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFZGl0T2dsYXMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/Error.razor]
@@ -44,8 +56,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xLb3Jpc25pY2kucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/Weather.razor]
-build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xXZWF0aGVyLnJhem9y
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/KorisnikProfil.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xLb3Jpc25pa1Byb2ZpbC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/Login.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/MojePrijave.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xNb2plUHJpamF2ZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/Oglasi.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xPZ2xhc2kucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Pages/PrijaveZaOglas.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQcmlqYXZlWmFPZ2xhcy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Hp ProBook/Desktop/OglasiZaPosao/WebAPI/Components/Routes.razor]

@@ -26,3 +26,4 @@ C:\Users\Hp ProBook\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net8.0\refint\Te
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net8.0\TestConsols.pdb
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net8.0\TestConsols.genruntimeconfig.cache
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net8.0\ref\TestConsols.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\TestConsols\obj\Debug\net8.0\TestConsols.sourcelink.json

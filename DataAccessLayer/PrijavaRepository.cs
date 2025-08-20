@@ -3,9 +3,6 @@ using Entities;
 using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DataAccessLayer
 {
@@ -17,12 +14,14 @@ namespace DataAccessLayer
             {
                 sqlConnection.Open();
                 SqlCommand sqlCommand = sqlConnection.CreateCommand();
+
+                // DatumPrijave NE prosleđujemo: tabela ima DEFAULT (GETDATE()).
                 sqlCommand.CommandText = @"
-                    INSERT INTO Prijava (DatumPrijave, StatusPrijave, KomentarNaPrijavi, IdKandidata, IdOglasa)
-                    VALUES (@DatumPrijave, @StatusPrijave, @KomentarNaPrijavi, @IdKandidata, @IdOglasa)";
-                sqlCommand.Parameters.AddWithValue("@DatumPrijave", item.DatumPrijave);
-                sqlCommand.Parameters.AddWithValue("@StatusPrijave", item.StatusPrijave);
-                sqlCommand.Parameters.AddWithValue("@KomentarNaPrijavi", item.KomentarNaPrijavi);
+                    INSERT INTO Prijava (StatusPrijave, KomentarNaPrijavi, IdKandidata, IdOglasa)
+                    VALUES (@StatusPrijave, @KomentarNaPrijavi, @IdKandidata, @IdOglasa)";
+
+                sqlCommand.Parameters.AddWithValue("@StatusPrijave", (object?)item.StatusPrijave ?? string.Empty);
+                sqlCommand.Parameters.AddWithValue("@KomentarNaPrijavi", (object?)item.KomentarNaPrijavi ?? string.Empty);
                 sqlCommand.Parameters.AddWithValue("@IdKandidata", item.IdKandidata);
                 sqlCommand.Parameters.AddWithValue("@IdOglasa", item.IdOglasa);
 
@@ -137,19 +136,23 @@ namespace DataAccessLayer
             {
                 sqlConnection.Open();
                 SqlCommand sqlCommand = sqlConnection.CreateCommand();
+
+                // Ažuriramo SAMO polja koja poslodavac menja: status i komentar.
                 sqlCommand.CommandText = @"
                     UPDATE Prijava
-                    SET DatumPrijave = @DatumPrijave,
-                        StatusPrijave = @StatusPrijave,
-                        KomentarNaPrijavi = @KomentarNaPrijavi,
-                        IdKandidata = @IdKandidata,
-                        IdOglasa = @IdOglasa
+                    SET StatusPrijave   = @StatusPrijave,
+                        KomentarNaPrijavi = @KomentarNaPrijavi
                     WHERE IdPrijave = @IdPrijave";
-                sqlCommand.Parameters.AddWithValue("@DatumPrijave", item.DatumPrijave);
-                sqlCommand.Parameters.AddWithValue("@StatusPrijave", item.StatusPrijave);
-                sqlCommand.Parameters.AddWithValue("@KomentarNaPrijavi", item.KomentarNaPrijavi);
-                sqlCommand.Parameters.AddWithValue("@IdKandidata", item.IdKandidata);
-                sqlCommand.Parameters.AddWithValue("@IdOglasa", item.IdOglasa);
+
+                // Ograniči dužine da ne pukne NVARCHAR(50/250).
+                var status = (item.StatusPrijave ?? string.Empty).Trim();
+                if (status.Length > 50) status = status.Substring(0, 50);
+
+                var komentar = (item.KomentarNaPrijavi ?? string.Empty).Trim();
+                if (komentar.Length > 250) komentar = komentar.Substring(0, 250);
+
+                sqlCommand.Parameters.AddWithValue("@StatusPrijave", status);
+                sqlCommand.Parameters.AddWithValue("@KomentarNaPrijavi", komentar);
                 sqlCommand.Parameters.AddWithValue("@IdPrijave", item.IdPrijave);
 
                 int res = sqlCommand.ExecuteNonQuery();

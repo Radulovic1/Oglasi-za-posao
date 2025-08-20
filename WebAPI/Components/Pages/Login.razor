@@ -1,0 +1,91 @@
+﻿@page "/login"
+@rendermode InteractiveServer
+
+@using Entities
+@using Entities.DTO
+@inject HttpClient Http
+@inject WebAPI.Services.UserSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Prijava</PageTitle>
+
+<h3>Prijava</h3>
+
+<div class="card" style="max-width: 480px;">
+    <div class="card-body">
+        <EditForm Model="@model" OnValidSubmit="@Submit">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <InputText id="email" class="form-control" @bind-Value="model.Email" />
+            </div>
+
+            <div class="mb-3">
+                <label for="pw" class="form-label">Lozinka</label>
+                <InputText id="pw" class="form-control" type="password" @bind-Value="model.Password" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Prijava</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private LoginDTO model = new();
+
+    private class LoginApiResponse
+    {
+        public string? token { get; set; }
+        public LoginUserDto? user { get; set; }
+    }
+
+    private class LoginUserDto
+    {
+        public int IdKorisnika { get; set; }
+        public string? NazivKorisnika { get; set; }
+        public string? EmailKorisnika { get; set; }
+        public string? TipKorisnika { get; set; }
+    }
+
+    private async Task Submit()
+    {
+        try
+        {
+            var resp = await Http.PostAsJsonAsync("/api/auth/login", model);
+            if (!resp.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync("alert", "Pogrešan email ili lozinka.");
+                return;
+            }
+
+            var payload = await resp.Content.ReadFromJsonAsync<LoginApiResponse>();
+            if (payload?.user is null || string.IsNullOrEmpty(payload.token))
+            {
+                await JS.InvokeVoidAsync("alert", "Neočekivan odgovor servera.");
+                return;
+            }
+
+            // Map odgovor u naš entitet Korisnik (dovoljna su nam ova polja)
+            var k = new Korisnik
+            {
+                IdKorisnika = payload.user.IdKorisnika,
+                NazivKorisnika = payload.user.NazivKorisnika,
+                EmailKorisnika = payload.user.EmailKorisnika,
+                TipKorisnika = payload.user.TipKorisnika
+            };
+
+            // Sačuvaj u sesiju
+            Session.SignIn(k, payload.token);
+
+          
+            Nav.NavigateTo("/", forceLoad: false);
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("alert", "Greška: " + ex.Message);
+        }
+    }
+}

@@ -1,75 +1,139 @@
 ﻿@page "/editKorisnik/{KorisnikId:int}"
-@using Entities;
-@using BusinessLayer.Abstract;
 @rendermode InteractiveServer
+
+@using Entities
+@using BusinessLayer.Abstract
+@using Core.Bezbednost
 @inject IKorisnikBusiness KorisnikBusiness
-@inject NavigationManager navigate
+@inject WebAPI.Services.UserSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <h3>Izmena korisnika</h3>
 
-@if (korisnik != null)
+@if (!authorizedChecked)
+{
+    <p>Učitavanje…</p>
+}
+else if (!authorized)
+{
+    <div class="alert alert-danger">Nemate dozvolu da menjate ovog korisnika.</div>
+    <button class="btn btn-outline-secondary" @onclick="GoBack">Nazad</button>
+}
+else if (korisnik is null)
+{
+    <div class="alert alert-warning">Korisnik nije pronađen.</div>
+    <button class="btn btn-outline-secondary" @onclick="GoBack">Nazad</button>
+}
+else
 {
     <form>
         <div class="mb-3">
-            <label for="nazivKorisnika" class="form-label">Ime korisnika</label>
-            <input type="text" @bind="korisnik.NazivKorisnika" class="form-control" id="nazivKorisnika" />
+            <label class="form-label">Ime korisnika</label>
+            <input class="form-control" value="@korisnik.NazivKorisnika" disabled />
+            <div class="form-text">Ime je zaključano.</div>
         </div>
 
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" @bind="korisnik.EmailKorisnika" class="form-control" id="email" />
+            <input id="email" type="email" class="form-control" @bind="korisnik.EmailKorisnika" />
         </div>
 
         <div class="mb-3">
-            <label for="lozinka" class="form-label">Lozinka</label>
-            <input type="password" @bind="korisnik.LozinkaKorisnika" class="form-control" id="lozinka" />
-        </div>
-
-        <div class="mb-3">
-            <label for="tip" class="form-label">Tip korisnika</label>
-            <select class="form-select" id="tip" @bind="korisnik.TipKorisnika">
-                <option value="kandidat">Kandidat</option>
-                <option value="poslodavac">Poslodavac</option>
-            </select>
+            <label class="form-label">Tip korisnika</label>
+            <input class="form-control" value="@korisnik.TipKorisnika" disabled />
+            <div class="form-text">Tip je zaključan.</div>
         </div>
 
         <div class="mb-3">
             <label for="opis" class="form-label">Opis</label>
-            <textarea class="form-control" @bind="korisnik.OpisKorisnika" id="opis"></textarea>
+            <textarea id="opis" class="form-control" @bind="korisnik.OpisKorisnika"></textarea>
         </div>
 
         <div class="mb-3">
             <label for="vestine" class="form-label">Veštine</label>
-            <input type="text" @bind="korisnik.VestineKorisnika" class="form-control" id="vestine" />
+            <input id="vestine" type="text" class="form-control" @bind="korisnik.VestineKorisnika" />
         </div>
 
-        <button type="button" class="btn btn-primary" @onclick="Update">Sačuvaj</button>
-        <button type="button" class="btn btn-secondary ms-2" @onclick="Otkazi">Otkaži</button>
+        <hr />
+
+        <div class="mb-3">
+            <label for="np" class="form-label">Nova lozinka (opciono)</label>
+            <input id="np" type="password" class="form-control" @bind="newPassword" />
+        </div>
+        <div class="mb-3">
+            <label for="npc" class="form-label">Potvrda lozinke</label>
+            <input id="npc" type="password" class="form-control" @bind="confirmPassword" />
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary" @onclick="Save">Sačuvaj</button>
+            <button type="button" class="btn btn-secondary" @onclick="GoBack">Otkaži</button>
+        </div>
     </form>
 }
 
 @code {
-    [Parameter]
-    public int KorisnikId { get; set; }
+    [Parameter] public int KorisnikId { get; set; }
 
     private Korisnik? korisnik;
+    private bool authorizedChecked = false;
+    private bool authorized = false;
+
+    private string? newPassword;
+    private string? confirmPassword;
 
     protected override void OnInitialized()
     {
-        korisnik = KorisnikBusiness.GetById(KorisnikId);
-    }
-
-    private void Update()
-    {
-        if (korisnik != null)
+        // mora biti ulogovan kao vlasnik naloga
+        if (Session.IsLoggedIn && Session.CurrentUser?.IdKorisnika == KorisnikId)
         {
-            KorisnikBusiness.Update(korisnik);
+            authorized = true;
         }
-        navigate.NavigateTo("/korisnici");
+        authorizedChecked = true;
+
+        if (!authorized) return;
+
+        korisnik = KorisnikBusiness.GetById(KorisnikId);
+        if (korisnik == null || korisnik.IdKorisnika == 0)
+        {
+            korisnik = null;
+        }
     }
 
-    private void Otkazi()
+    private async Task Save()
     {
-        navigate.NavigateTo("/korisnici");
+        if (korisnik is null) return;
+
+        // validacija emaila
+        if (string.IsNullOrWhiteSpace(korisnik.EmailKorisnika))
+        {
+            await JS.InvokeVoidAsync("alert", "Email je obavezan.");
+            return;
+        }
+
+        // ako se menja lozinka vrsi se provera
+        if (!string.IsNullOrEmpty(newPassword))
+        {
+            if (newPassword != confirmPassword)
+            {
+                await JS.InvokeVoidAsync("alert", "Lozinke se ne poklapaju.");
+                return;
+            }
+
+            // password hash
+            korisnik.LozinkaKorisnika = HashingHelper.CreateHash(newPassword);
+        }
+
+        var res = KorisnikBusiness.Update(korisnik);
+        await JS.InvokeVoidAsync("alert", res.Message ?? (res.Success ? "Sačuvano." : "Greška."));
+
+        if (res.Success)
+        {
+            
+            Nav.NavigateTo($"/korisnik/{KorisnikId}");
+        }
     }
+
+    private void GoBack() => Nav.NavigateTo($"/korisnik/{KorisnikId}");
 }

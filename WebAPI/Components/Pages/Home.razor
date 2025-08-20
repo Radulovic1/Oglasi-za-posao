@@ -1,7 +1,50 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@inject WebAPI.Services.UserSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Početna</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Početna</h1>
 
-Welcome to your new app.
+@if (Session.IsLoggedIn)
+{
+    <div class="alert alert-info my-3 d-flex align-items-center justify-content-between">
+        <span>
+            Prijavljen: <strong>@Session.CurrentUser!.NazivKorisnika</strong>
+            (<em>@Session.CurrentUser!.TipKorisnika</em>)
+        </span>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="Logout">Odjava</button>
+    </div>
+
+   
+    @if (Session.IsPoslodavac)
+    {
+      
+        <a class="btn btn-primary me-2" href="oglasi?mine=1">Moji oglasi</a>
+        <a class="btn btn-outline-primary" href="AddOglas">Dodaj oglas</a>
+    }
+    else if (Session.IsKandidat)
+    {
+        <a class="btn btn-primary me-2" href="oglasi">Pregledaj oglase</a>
+        <a class="btn btn-outline-primary" href="prijave">Moje prijave</a>
+    }
+}
+else
+{
+    <div class="alert alert-warning my-3">
+        Niste prijavljeni. <a href="login">Prijavite se</a> ili
+        <a href="AddKorisnik">registrujte nalog</a>.
+    </div>
+}
+
+@code {
+    private async Task Logout()
+    {
+        await JS.InvokeVoidAsync("localStorage.removeItem", "jwt");
+        await JS.InvokeVoidAsync("localStorage.removeItem", "user");
+        Session.SignOut();
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+}

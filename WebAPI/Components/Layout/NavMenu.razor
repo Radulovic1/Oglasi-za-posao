@@ -1,4 +1,9 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@rendermode InteractiveServer
+@inject WebAPI.Services.UserSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">WebAPI</a>
     </div>
@@ -14,17 +19,49 @@
             </NavLink>
         </div>
 
+        @if (Session.IsLoggedIn)
+        {
+            <div class="nav-item px-3">
+                <span class="nav-link disabled">
+                    Prijavljen: <strong>@Session.CurrentUser!.NazivKorisnika</strong>
+                    (@Session.CurrentUser!.TipKorisnika)
+                </span>
+            </div>
+            <div class="nav-item px-3">
+                <button type="button" class="nav-link btn btn-link p-0" @onclick="Logout">Odjava</button>
+            </div>
+        }
+        else
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="login">
+                    Login
+                </NavLink>
+            </div>
+        }
+
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="korisnici">
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Korisnici
             </NavLink>
         </div>
-
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            <NavLink class="nav-link" href="oglasi">
+                <span class="bi bi-briefcase-fill" aria-hidden="true"></span> Oglasi
             </NavLink>
         </div>
     </nav>
 </div>
 
+@code {
+    private async Task Logout()
+    {
+        
+        await JS.InvokeVoidAsync("localStorage.removeItem", "jwt");
+        await JS.InvokeVoidAsync("localStorage.removeItem", "user");
+
+        
+        Session.SignOut();
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+}

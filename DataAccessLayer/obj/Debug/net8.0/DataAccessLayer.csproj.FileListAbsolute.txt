@@ -32,3 +32,4 @@ C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net8.0\DataA
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net8.0\refint\DataAccessLayer.dll
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.pdb
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net8.0\ref\DataAccessLayer.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\DataAccessLayer\obj\Debug\net8.0\DataAccessLayer.sourcelink.json

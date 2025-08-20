@@ -11,22 +11,21 @@ namespace Core.Bezbednost
     {
         public static string CreateHash(string password)
         {
-            using (var hash = new HMACSHA512())
+            using (var sha = SHA256.Create())
             {
-
-                var hashBytes = hash.ComputeHash(Encoding.UTF8.GetBytes(password));
+                var hashBytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
                 return Convert.ToBase64String(hashBytes);
             }
         }
+
         public static bool VerifyHash(string password, string passwordHash)
         {
-            using (var hash = new HMACSHA512())
+            using (var sha = SHA256.Create())
             {
-                var hashBytes = hash.ComputeHash(Encoding.UTF8.GetBytes(password));
-                return Convert.ToBase64String(hashBytes) == passwordHash;
+                var hashBytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+                string computedHash = Convert.ToBase64String(hashBytes);
+                return computedHash == passwordHash;
             }
         }
-
-
     }
 }

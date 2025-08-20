@@ -36,3 +36,4 @@ C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\net8.0\Busines
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\net8.0\refint\BusinessLayer.dll
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\net8.0\BusinessLayer.pdb
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\net8.0\ref\BusinessLayer.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\BusinessLayer\obj\Debug\net8.0\BusinessLayer.sourcelink.json

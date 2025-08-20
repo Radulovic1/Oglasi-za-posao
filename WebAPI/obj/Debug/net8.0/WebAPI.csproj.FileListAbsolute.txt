@@ -42,3 +42,16 @@ C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\WebAPI.pdb
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\WebAPI.genruntimeconfig.cache
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\ref\WebAPI.dll
 C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\WebAPI.sourcelink.json
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\Hp ProBook\Desktop\OglasiZaPosao\WebAPI\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll
