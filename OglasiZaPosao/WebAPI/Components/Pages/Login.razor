@@ -1,0 +1,76 @@
+﻿@page "/login"
+@rendermode InteractiveServer
+@using Entities
+@using Entities.DTO
+@using BusinessLayer.Abstract
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject IKorisnikBusiness KorisnikBusiness
+@inject WebAPI.Services.UserSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<h3>Prijava</h3>
+
+<EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <InputText id="email" class="form-control" @bind-Value="loginModel.Email" />
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Lozinka</label>
+        <InputText id="password" type="password" class="form-control" @bind-Value="loginModel.Password" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Prijavi se</button>
+</EditForm>
+
+@code {
+    private LoginDTO loginModel = new();
+
+    // NOTE: Method name is NOT "Login" to avoid name clash with component class.
+    private void HandleLogin()
+    {
+        try
+        {
+            var result = KorisnikBusiness.Login(loginModel);
+
+            if (!result.Success)
+            {
+                JS.InvokeVoidAsync("alert", result.Message ?? "Pogrešno korisničko ime ili lozinka.");
+                return;
+            }
+
+            // Prefer korisnik from ResultWrapper.Data (if your Login fills it)
+            Korisnik? k = result.Data as Korisnik;
+
+            // Fallback: find korisnik by email if Data is null
+            if (k == null)
+            {
+                k = KorisnikBusiness.GetKorisnici()
+                    .FirstOrDefault(x => string.Equals(x.EmailKorisnika, loginModel.Email, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (k == null)
+            {
+                JS.InvokeVoidAsync("alert", "Greška: korisnik nije pronađen posle prijave.");
+                return;
+            }
+
+            // Save to session so the rest of the app knows ko je prijavljen
+            Session.SignIn(k);
+
+            JS.InvokeVoidAsync("alert", $"Dobrodošao {k.NazivKorisnika}!");
+            // Navigate anywhere you want after login:
+            Nav.NavigateTo("/", forceLoad: false);
+        }
+        catch (Exception ex)
+        {
+            JS.InvokeVoidAsync("alert", $"Greška: {ex.Message}");
+        }
+    }
+}

@@ -1,0 +1,193 @@
+﻿@page "/prijaveZaOglas/{OglasId:int}"
+@rendermode InteractiveServer
+
+@using Entities
+@using BusinessLayer.Abstract
+
+@inject IPrijavaBusiness PrijavaBusiness
+@inject IOglasBusiness OglasBusiness
+@inject IKorisnikBusiness KorisnikBusiness
+@inject WebAPI.Services.UserSession Session
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Prijave</PageTitle>
+
+<h3>Prijave za oglas</h3>
+
+@if (loading)
+{
+    <p>Učitavanje…</p>
+}
+else if (!authorized)
+{
+    <div class="alert alert-danger mt-3">
+        Nemate pristup ovoj stranici.
+    </div>
+}
+else if (notFound)
+{
+    <div class="alert alert-warning mt-3">
+        Oglas nije pronađen.
+    </div>
+}
+else
+{
+    <p><strong>@oglasTitle</strong></p>
+
+    @if (rows.Count == 0)
+    {
+        <div class="alert alert-info">Nema prijava za ovaj oglas.</div>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kandidat</th>
+                    <th>Datum prijave</th>
+                    <th>Status</th>
+                    <th>Komentar</th>
+                    <th>Akcije</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in rows)
+                {
+                    <tr>
+                        <td>
+                            <a href="@($"/korisnik/{r.KandidatId}")">@r.KandidatName</a>
+                        </td>
+                        <td>@r.DatumPrijave.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <select class="form-select form-select-sm" @bind="r.StatusPrijave">
+                                <option>Nova</option>
+                                <option>U razmatranju</option>
+                                <option>Odbijeno</option>
+                                <option>Prihvaćeno</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input class="form-control form-control-sm" @bind="r.KomentarNaPrijavi" />
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" @onclick="@(() => Save(r))">Sačuvaj</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <button class="btn btn-outline-secondary" @onclick="NavigateBack">Nazad</button>
+}
+
+@code {
+    [Parameter] public int OglasId { get; set; }
+
+    private bool loading = true;
+    private bool authorized = false;
+    private bool notFound = false;
+
+    private string oglasTitle = "";
+    private List<Row> rows = new();
+
+    protected override void OnInitialized()
+    {
+        // Autorizacija: mora biti poslodavac i vlasnik oglasa
+        if (!(Session.IsLoggedIn && Session.IsPoslodavac && Session.CurrentUser is not null))
+        {
+            loading = false;
+            authorized = false;
+            return;
+        }
+        authorized = true;
+
+        var oglasRes = OglasBusiness.GetOglasById(OglasId);
+        if (!oglasRes.Success || oglasRes.Data is not Oglas oglas)
+        {
+            notFound = true;
+            loading = false;
+            return;
+        }
+
+        if (oglas.IdPoslodavca != Session.CurrentUser!.IdKorisnika)
+        {
+            authorized = false;
+            loading = false;
+            return;
+        }
+
+        oglasTitle = oglas.NazivPozicije ?? $"Oglas #{oglas.IdOglasa}";
+
+        var prijave = PrijavaBusiness.GetPrijaveByOglasId(OglasId, Session.CurrentUser.IdKorisnika) ?? new();
+        var sviKorisnici = KorisnikBusiness.GetKorisnici() ?? new();
+        var kandidatNameById = sviKorisnici.ToDictionary(k => k.IdKorisnika, k => k.NazivKorisnika ?? $"Korisnik #{k.IdKorisnika}");
+
+        foreach (var p in prijave)
+        {
+            kandidatNameById.TryGetValue(p.IdKandidata, out var name);
+            rows.Add(new Row
+            {
+                IdPrijave = p.IdPrijave,
+                KandidatId = p.IdKandidata,
+                KandidatName = name ?? $"Korisnik #{p.IdKandidata}",
+                DatumPrijave = p.DatumPrijave,
+                StatusPrijave = p.StatusPrijave ?? "Nova",
+                KomentarNaPrijavi = p.KomentarNaPrijavi ?? ""
+            });
+        }
+
+        loading = false;
+    }
+
+    private void NavigateBack()
+    {
+        Nav.NavigateTo("/oglasi?mine=1");
+    }
+
+    private async Task Save(Row r)
+    {
+        // Učitaj original da popuniš sva polja koja DAL.Update očekuje (ako treba)
+        var original = PrijavaBusiness.GetPrijavaById(r.IdPrijave);
+        Prijava p;
+
+        if (original.Success && original.Data is Prijava o)
+        {
+            // ažuriraj samo status/komentar/datum — ostalo zadrži
+            p = new Prijava
+            {
+                IdPrijave = o.IdPrijave,
+                IdKandidata = o.IdKandidata,
+                IdOglasa = o.IdOglasa,
+                DatumPrijave = r.DatumPrijave,
+                StatusPrijave = r.StatusPrijave,
+                KomentarNaPrijavi = r.KomentarNaPrijavi
+            };
+        }
+        else
+        {
+            // fallback – ako nema originala
+            p = new Prijava
+            {
+                IdPrijave = r.IdPrijave,
+                DatumPrijave = r.DatumPrijave,
+                StatusPrijave = r.StatusPrijave,
+                KomentarNaPrijavi = r.KomentarNaPrijavi
+            };
+        }
+
+        var res = PrijavaBusiness.UpdatePrijava(p);
+        await JS.InvokeVoidAsync("alert", res.Message ?? (res.Success ? "Sačuvano." : "Greška."));
+    }
+
+    private class Row
+    {
+        public int IdPrijave { get; set; }
+        public int KandidatId { get; set; }
+        public string KandidatName { get; set; } = "";
+        public DateTime DatumPrijave { get; set; }
+        public string StatusPrijave { get; set; } = "Nova";
+        public string KomentarNaPrijavi { get; set; } = "";
+    }
+}

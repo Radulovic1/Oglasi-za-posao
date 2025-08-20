@@ -1,0 +1,73 @@
+﻿@page "/AddKorisnik"
+@using BusinessLayer.Abstract;
+@using Entities;
+@inject IJSRuntime JS
+@inject IKorisnikBusiness korisnikBusiness
+@inject NavigationManager nv
+@rendermode InteractiveServer
+
+<h3>Dodaj korisnika</h3>
+
+@if (korisnik != null)
+{
+    <form>
+        <div class="mb-3">
+            <label for="nazivKorisnika" class="form-label">Ime korisnika</label>
+            <input type="text" @bind="korisnik.NazivKorisnika" class="form-control" id="nazivKorisnika" />
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" @bind="korisnik.EmailKorisnika" class="form-control" id="email" />
+        </div>
+
+        <div class="mb-3">
+            <label for="lozinka" class="form-label">Lozinka</label>
+            <input type="password" @bind="korisnik.LozinkaKorisnika" class="form-control" id="lozinka" maxlength="30" />
+            <small class="form-text text-muted">Lozinka može imati najviše 30 karaktera.</small>
+        </div>
+
+        <div class="mb-3">
+            <label for="tip" class="form-label">Tip korisnika</label>
+            <select class="form-select" id="tip" @bind="korisnik.TipKorisnika">
+                <option value="">-- Odaberi tip --</option>
+                <option value="kandidat">Kandidat</option>
+                <option value="poslodavac">Poslodavac</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="opis" class="form-label">Opis</label>
+            <textarea class="form-control" @bind="korisnik.OpisKorisnika" id="opis"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="vestine" class="form-label">Veštine</label>
+            <input type="text" @bind="korisnik.VestineKorisnika" class="form-control" id="vestine" />
+        </div>
+
+        <button type="button" @onclick="Save" class="btn btn-primary">Sačuvaj</button>
+    </form>
+}
+
+@code {
+    private Korisnik? korisnik;
+
+    protected override void OnInitialized()
+    {
+        korisnik = new Korisnik
+            {
+                DatumRegistracije = DateTime.Now
+            };
+    }
+
+    private void Save()
+    {
+        if (korisnik != null)
+        {
+            var result = korisnikBusiness.Add(korisnik);
+            JS.InvokeVoidAsync("alert", result.Message);
+            nv.NavigateTo("/");
+        }
+    }
+}
