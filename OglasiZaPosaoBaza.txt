@@ -1,0 +1,44 @@
+CREATE TABLE [dbo].[Korisnik] (
+    [IdKorisnika]       INT           IDENTITY (1, 1) NOT NULL,
+    [NazivKorisnika]    NVARCHAR (MAX) NOT NULL,
+    [EmailKorisnika]    NVARCHAR (MAX) NOT NULL,
+    [LozinkaHashKorisnika]  NVARCHAR (MAX) NOT NULL,
+    [TipKorisnika]      NVARCHAR (MAX) NOT NULL,
+    [OpisKorisnika]     NVARCHAR (MAX) NOT NULL,
+    [VestineKorisnika]  NVARCHAR (MAX) NOT NULL,
+    [DatumRegistracije] DATETIME      DEFAULT (getdate()) NOT NULL,
+    PRIMARY KEY CLUSTERED ([IdKorisnika] ASC)
+);
+
+CREATE TABLE [dbo].[Kategorija] (
+    [IdKategorije]    INT           IDENTITY (1, 1) NOT NULL,
+    [NazivKategorije] NVARCHAR (MAX) NOT NULL,
+    PRIMARY KEY CLUSTERED ([IdKategorije] ASC)
+);
+
+CREATE TABLE [dbo].[Oglas] (
+    [IdOglasa]          INT             IDENTITY (1, 1) NOT NULL,
+    [NazivPozicije]     NVARCHAR (MAX)   NOT NULL,
+    [OpisPosla]         NVARCHAR (MAX)  NOT NULL,
+    [DatumObjaveOglasa] DATETIME        DEFAULT (getdate()) NOT NULL,
+    [DatumIstekaOglasa] DATETIME        NOT NULL,
+    [Plata]             DECIMAL (18, 2) NOT NULL,
+    [StatusOglasa]      NVARCHAR (MAX)   NOT NULL,
+    [IdPoslodavca]      INT             NOT NULL,
+    [IdKategorijaPosla] INT             NOT NULL,
+    PRIMARY KEY CLUSTERED ([IdOglasa] ASC),
+    FOREIGN KEY ([IdPoslodavca]) REFERENCES [dbo].[Korisnik] ([IdKorisnika]),
+    FOREIGN KEY ([IdKategorijaPosla]) REFERENCES [dbo].[Kategorija] ([IdKategorije])
+);
+
+CREATE TABLE [dbo].[Prijava] (
+    [IdPrijave]         INT            IDENTITY (1, 1) NOT NULL,
+    [DatumPrijave]      DATETIME       DEFAULT (getdate()) NOT NULL,
+    [StatusPrijave]     NVARCHAR (MAX)  NOT NULL,
+    [KomentarNaPrijavi] NVARCHAR (MAX) NOT NULL,
+    [IdKandidata]       INT            NOT NULL,
+    [IdOglasa]          INT            NOT NULL,
+    PRIMARY KEY CLUSTERED ([IdPrijave] ASC),
+    FOREIGN KEY ([IdKandidata]) REFERENCES [dbo].[Korisnik] ([IdKorisnika]),
+    FOREIGN KEY ([IdOglasa]) REFERENCES [dbo].[Oglas] ([IdOglasa])
+);
