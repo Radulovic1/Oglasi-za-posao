@@ -1,12 +1,14 @@
 CREATE TABLE [dbo].[Korisnik] (
-    [IdKorisnika]       INT           IDENTITY (1, 1) NOT NULL,
-    [NazivKorisnika]    NVARCHAR (MAX) NOT NULL,
-    [EmailKorisnika]    NVARCHAR (MAX) NOT NULL,
-    [LozinkaHashKorisnika]  NVARCHAR (MAX) NOT NULL,
-    [TipKorisnika]      NVARCHAR (MAX) NOT NULL,
-    [OpisKorisnika]     NVARCHAR (MAX) NOT NULL,
-    [VestineKorisnika]  NVARCHAR (MAX) NOT NULL,
-    [DatumRegistracije] DATETIME      DEFAULT (getdate()) NOT NULL,
+    [IdKorisnika]          INT            IDENTITY (1, 1) NOT NULL,
+    [NazivKorisnika]       NVARCHAR (MAX) NOT NULL,
+    [EmailKorisnika]       NVARCHAR (MAX) NOT NULL,
+    [LozinkaHashKorisnika] NVARCHAR (MAX) NOT NULL,
+    [TipKorisnika]         NVARCHAR (MAX) NOT NULL,
+    [OpisKorisnika]        NVARCHAR (MAX) NOT NULL,
+    [VestineKorisnika]     NVARCHAR (MAX) NOT NULL,
+    [DatumRegistracije]    DATETIME       DEFAULT (getdate()) NOT NULL,
+    [RefreshToken]         NVARCHAR (MAX) DEFAULT ('') NOT NULL,
+    [RefreshTokenExpiry]   DATETIME       DEFAULT (getdate()) NOT NULL,
     PRIMARY KEY CLUSTERED ([IdKorisnika] ASC)
 );
 

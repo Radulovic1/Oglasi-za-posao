@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,19 +12,3 @@ namespace Entities
         public string? NazivKategorije { get; set; }
     }
 }
-=======
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Entities
-{
-    internal class Kategorija
-    {
-        public int IdKategorije { get; set; }
-        public string? NazivKategorije { get; set; }
-    }
-}
->>>>>>> 9869c77bd80c272623a7b08ffa5c0af6860b09d4
