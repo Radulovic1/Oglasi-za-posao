@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace DAL.Abstract
 {
-    internal interface IKategorijaRepository : IRepository<Kategorija>
+    public interface IKategorijaRepository : IRepository<Kategorija>
     {
     }
 }

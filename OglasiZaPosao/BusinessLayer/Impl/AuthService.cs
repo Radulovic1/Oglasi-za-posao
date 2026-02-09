@@ -32,13 +32,13 @@ namespace BusinessLayer.Impl
             var existingUser =
                 _korisnikRepository.GetByNazivKorisnika(request.NazivKorisnika);
 
-            if (existingUser != null)
+            if (request.NazivKorisnika == existingUser.NazivKorisnika)
                 return null;
 
             var existingEmail =
                 _korisnikRepository.GetByEmail(request.Email);
 
-            if (existingEmail != null)
+            if (existingEmail.EmailKorisnika == request.Email)
                 return null;
 
             var korisnik = new Korisnik

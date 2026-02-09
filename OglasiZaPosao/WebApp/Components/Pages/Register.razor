@@ -1,0 +1,111 @@
+﻿@page "/register"
+@layout Layout.AuthLayout
+@rendermode InteractiveServer
+@attribute [AllowAnonymous]
+
+@using BusinessLayer.Abstract
+@using Entities.DTOs
+
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+
+<div class="d-flex justify-content-center align-items-center min-vh-100" style="background-color: #f0f2f5;">
+    <div class="card shadow-lg border-0 rounded-4 my-5" style="width: 500px;">
+        <div class="card-body p-5">
+            <h2 class="text-center mb-4 fw-bold text-success">Create Account</h2>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger" role="alert">
+                    @errorMessage
+                </div>
+            }
+
+            <EditForm Model="@item" OnValidSubmit="HandleRegister" FormName="registerForm">
+                <DataAnnotationsValidator />
+
+                <!-- Naziv Korisnika -->
+                <div class="mb-3">
+                    <label class="form-label text-muted">Naziv korisnika</label>
+                    <InputText @bind-Value="item.NazivKorisnika"
+                               class="form-control bg-light border-0" />
+                    <ValidationMessage For="@(() => item.NazivKorisnika)" />
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label text-muted">Email</label>
+                    <InputText @bind-Value="item.Email"
+                               class="form-control bg-light border-0" />
+                    <ValidationMessage For="@(() => item.Email)" />
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label class="form-label text-muted">Password</label>
+                    <InputText @bind-Value="item.Password"
+                               type="password"
+                               class="form-control bg-light border-0" />
+                    <ValidationMessage For="@(() => item.Password)" />
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-3">
+                    <label class="form-label text-muted">Potvrdi password</label>
+                    <InputText @bind-Value="item.ConfirmPassword"
+                               type="password"
+                               class="form-control bg-light border-0" />
+                    <ValidationMessage For="@(() => item.ConfirmPassword)" />
+                </div>
+
+                <!-- Tip Korisnika -->
+                <div class="mb-4">
+                    <label class="form-label text-muted">Tip korisnika</label>
+
+                    <InputSelect @bind-Value="item.TipKorisnika"
+                                 class="form-control bg-light border-0">
+                        <option value="">-- Izaberite tip korisnika --</option>
+                        <option value="Kandidat">Kandidat</option>
+                        <option value="Poslodavac">Poslodavac</option>
+                        <option value="Admin">Admin</option>
+                    </InputSelect>
+
+                    <ValidationMessage For="@(() => item.TipKorisnika)" />
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success w-100 btn-lg rounded-pill fw-bold shadow-sm">
+                    Register
+                </button>
+            </EditForm>
+
+            <div class="text-center mt-4">
+                <span class="text-muted">Already have an account? </span>
+                <a href="login" class="text-decoration-none fw-bold">Login here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public RegisterRequest item { get; set; } = new();
+
+    private string? errorMessage;
+
+    private void HandleRegister()
+    {
+        errorMessage = null;
+
+        var response = AuthService.Register(item);
+
+        if (response != null)
+        {
+            Navigation.NavigateTo("login");
+        }
+        else
+        {
+            errorMessage = "Registracija neuspešna. Korisnik ili email već postoje.";
+        }
+    }
+}
