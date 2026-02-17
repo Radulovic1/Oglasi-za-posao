@@ -1,22 +1,23 @@
-﻿using Core.Result;
+﻿using System.Collections.Generic;
 using Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace BusinessLayer.Abstract
 {
     public interface IPrijavaBusiness
     {
-        ResultWrapper AddPrijava(Prijava prijava);
-        ResultWrapper RemovePrijava(Prijava prijava);
-        ResultWrapper GetPrijavaById(int id);
+        List<Prijava> GetPrijave();
+        Prijava GetPrijava(int id);
 
-        List<Prijava> GetPrijaveByKandidatId(int kandidataId); // Prijave odredjenog kandidata
-        List<Prijava> GetPrijaveByOglasId(int oglasId, int poslodavacId); // Prijave na odredjeni oglas (samo za poslodavca)
-        ResultWrapper UpdatePrijava(Prijava prijava);
-        List<Prijava> GetAllPrijave();
+        // Kandidat kreira prijavu na oglas (sprečiti duplikat)
+        void Apply(int oglasId, string? komentar = null);
+
+        // Poslodavac vidi prijave samo za svoje oglase (Admin može sve)
+        List<Prijava> GetPrijaveZaOglas(int oglasId);
+
+        // Poslodavac (vlasnik oglasa) menja status (Admin može sve)
+        void UpdateStatus(int prijavaId, string noviStatus);
+
+        // Kandidat može povući prijavu (ovde brisanje)
+        void Withdraw(int prijavaId);
     }
 }

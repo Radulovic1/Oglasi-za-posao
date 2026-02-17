@@ -1,21 +1,31 @@
-﻿using Core.Result;
-using Entities;
-using Entities.DTO;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Entities;
 
 namespace BusinessLayer.Abstract
 {
     public interface IOglasBusiness
     {
-        ResultWrapper AddOglas(Oglas oglas);
-        ResultWrapper RemoveOglas(Oglas oglas);
-        ResultWrapper UpdateOglas(Oglas oglas);
-        ResultWrapper GetOglasById(int id);
-        List<Oglas> GetOglasByPoslodavacId(int id); // Svi oglasi odredjenog poslodavca
-        List<Oglas> GetAllOglasi();
+        List<Oglas> GetOglasi();
+        List<Oglas> GetAktivniOglasi();
+        Oglas GetOglas(int id);
+
+        // Samo Poslodavac ili Admin
+        void AddOglas(Oglas oglas);
+
+        // Samo vlasnik oglasa (Poslodavac) ili Admin
+        void UpdateOglas(Oglas oglas);
+        void DeleteOglas(int id);
+
+        // Brza pretraga/filteri
+        List<Oglas> Search(
+            string? keyword = null,
+            int? kategorijaId = null,
+            decimal? minPlata = null,
+            decimal? maxPlata = null,
+            bool onlyActiveAndNotExpired = true);
+
+        // Samo vlasnik oglasa (Poslodavac) ili Admin
+        void ChangeStatus(int oglasId, string statusOglasa);
     }
 }
