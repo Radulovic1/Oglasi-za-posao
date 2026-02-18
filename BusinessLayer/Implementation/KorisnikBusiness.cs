@@ -177,3 +177,4 @@ namespace BusinessLayer.Implementation
         private static ResultWrapper Fail(string msg) => new ResultWrapper { Success = false, Message = msg };
     }
 }
+//
