@@ -1,0 +1,190 @@
+﻿@page "/kategorije"
+@using BusinessLayer.Abstract
+@using Entities
+@rendermode InteractiveServer
+
+@inject IKategorijaBusiness kategorijaBus
+@inject IJSRuntime JS
+
+<PageTitle>Kategorije</PageTitle>
+
+<h1>Kategorije</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+
+<div class="mb-3">
+    <input class="form-control w-25 d-inline"
+           placeholder="Nova kategorija"
+           @bind="novaKategorijaNaziv" />
+
+    <button class="btn btn-primary ms-2"
+            @onclick="AddKategorija">
+        Add
+    </button>
+</div>
+
+<table class="table text-center">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Naziv kategorije</th>
+            <th>Akcije</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in kategorijeList)
+        {
+            <tr>
+                <td>@(kategorijeList.IndexOf(item) + 1)</td>
+
+                <td>
+                    @if (editingId == item.IdKategorije)
+                    {
+                        <input class="form-control"
+                               @bind="editNaziv" />
+                    }
+                    else
+                    {
+                        @item.NazivKategorije
+                    }
+                </td>
+
+                <td>
+                    @if (editingId == item.IdKategorije)
+                    {
+                        <button class="btn btn-success btn-sm me-2"
+                                @onclick="() => SaveEdit(item.IdKategorije)">
+                            Save
+                        </button>
+
+                        <button class="btn btn-secondary btn-sm"
+                                @onclick="CancelEdit">
+                            Cancel
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-warning btn-sm me-2"
+                                @onclick="() => StartEdit(item)">
+                            Edit
+                        </button>
+
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="async () => await ConfirmDelete(item.IdKategorije)">
+                            Delete
+                        </button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+
+    private List<Kategorija> kategorijeList = new();
+
+    private string novaKategorijaNaziv = string.Empty;
+
+    private int? editingId = null;
+    private string editNaziv = string.Empty;
+
+    private string? errorMessage;   // 🔴 added
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        kategorijeList = kategorijaBus.GetKategorije();
+    }
+
+    private void AddKategorija()
+    {
+        if (!string.IsNullOrWhiteSpace(novaKategorijaNaziv))
+        {
+            try
+            {
+                errorMessage = null;
+
+                kategorijaBus.AddKategorija(new Kategorija
+                {
+                    NazivKategorije = novaKategorijaNaziv
+                });
+
+                novaKategorijaNaziv = string.Empty;
+                LoadData();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                errorMessage = ex.Message;
+            }
+        }
+    }
+
+    private void StartEdit(Kategorija item)
+    {
+        errorMessage = null;
+
+        editingId = item.IdKategorije;
+        editNaziv = item.NazivKategorije ?? "";
+    }
+
+    private void SaveEdit(int id)
+    {
+        try
+        {
+            errorMessage = null;
+
+            kategorijaBus.UpdateKategorija(new Kategorija
+            {
+                IdKategorije = id,
+                NazivKategorije = editNaziv
+            });
+
+            editingId = null;
+            editNaziv = string.Empty;
+            LoadData();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        editNaziv = string.Empty;
+    }
+
+    private async Task ConfirmDelete(int id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Da li ste sigurni da želite obrisati kategoriju?"
+        );
+
+        if (confirmed)
+        {
+            try
+            {
+                errorMessage = null;
+
+                kategorijaBus.DeleteKategorija(id);
+                LoadData();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                errorMessage = ex.Message;
+            }
+        }
+    }
+}

@@ -8,9 +8,11 @@ namespace Core.Interface
 {
     public interface IRepository<T>
     {
+        // CRUD operacije
         List<T> GetAll();
+        T Get(int id);
         bool Add(T item);
         bool Update(T item);
-        bool Delete(T item);
+        bool Delete(int Id);
     }
 }

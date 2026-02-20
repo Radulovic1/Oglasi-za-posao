@@ -1,0 +1,161 @@
+﻿@page "/addoglas"
+@rendermode InteractiveServer
+
+@using Entities
+@using BusinessLayer.Abstract
+
+@inject IOglasBusiness oglasBus
+@inject IKategorijaBusiness kategorijaBus
+@inject IKorisnikBusiness korisnikBus
+@inject NavigationManager Navigation
+
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Novi oglas</PageTitle>
+
+<h1>Novi oglas</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(infoMessage))
+{
+    <div class="alert alert-warning">@infoMessage</div>
+}
+
+<EditForm Model="oglas" OnValidSubmit="Save">
+
+    <div class="mb-3">
+        <label>Naziv pozicije</label>
+        <InputText class="form-control"
+                   @bind-Value="oglas.NazivPozicije" />
+    </div>
+
+    <div class="mb-3">
+        <label>Opis posla</label>
+        <InputTextArea class="form-control"
+                       @bind-Value="oglas.OpisPosla" />
+    </div>
+
+    <div class="mb-3">
+        <label>Datum isteka</label>
+        <InputDate class="form-control"
+                   @bind-Value="oglas.DatumIstekaOglasa" />
+    </div>
+
+    <div class="mb-3">
+        <label>Plata (RSD)</label>
+        <InputNumber class="form-control"
+                     @bind-Value="oglas.Plata" />
+    </div>
+
+    <div class="mb-3">
+        <label>Kategorija</label>
+
+        <InputSelect class="form-control"
+                     @bind-Value="oglas.IdKategorijaPosla">
+
+            <option value="0">-- Izaberite kategoriju --</option>
+
+            @foreach (var k in kategorije)
+            {
+                <option value="@k.IdKategorije">@k.NazivKategorije</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button class="btn btn-success"
+            disabled="@(!canCreate)">
+        Kreiraj oglas
+    </button>
+
+    <button type="button"
+            class="btn btn-secondary ms-2"
+            @onclick="Cancel">
+        Cancel
+    </button>
+
+</EditForm>
+
+@code {
+
+    private Oglas oglas = new();
+    private List<Kategorija> kategorije = new();
+
+    private string? errorMessage;
+    private string? infoMessage;
+
+    private bool canCreate = false;
+
+    private int currentUserId;
+    private string currentUserRole = "";
+
+    protected override void OnInitialized()
+    {
+        kategorije = kategorijaBus.GetKategorije();
+
+        var current = korisnikBus.GetCurrentUser();
+
+        if (current == null || current.IdKorisnika == 0)
+        {
+            infoMessage = "Niste ulogovani.";
+            canCreate = false;
+            return;
+        }
+
+        currentUserId = current.IdKorisnika;
+        currentUserRole = current.TipKorisnika ?? "";
+
+        if (current.Suspendovan)
+        {
+            infoMessage = "Suspendovani korisnici ne mogu kreirati oglas.";
+            canCreate = false;
+        }
+        else if (currentUserRole != "Poslodavac")
+        {
+            infoMessage = "Samo poslodavac može kreirati oglas.";
+            canCreate = false;
+        }
+        else
+        {
+            canCreate = true;
+        }
+
+        oglas.DatumIstekaOglasa = DateTime.Today.AddDays(30);
+        oglas.IdKategorijaPosla = 0;
+    }
+
+    private void Save()
+    {
+        errorMessage = null;
+
+        if (!canCreate)
+        {
+            errorMessage = "Nemate dozvolu da kreirate oglas.";
+            return;
+        }
+
+        if (oglas.IdKategorijaPosla <= 0)
+        {
+            errorMessage = "Morate izabrati kategoriju.";
+            return;
+        }
+
+        try
+        {
+            oglasBus.AddOglas(oglas, currentUserId, currentUserRole);
+            Navigation.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

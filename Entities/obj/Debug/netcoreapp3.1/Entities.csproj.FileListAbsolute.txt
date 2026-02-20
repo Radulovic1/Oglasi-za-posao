@@ -1,4 +1,0 @@
-C:\Users\Hp ProBook\Desktop\OglasiZaPosao\Entities\obj\Debug\netcoreapp3.1\Entities.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\Hp ProBook\Desktop\OglasiZaPosao\Entities\obj\Debug\netcoreapp3.1\Entities.AssemblyInfoInputs.cache
-C:\Users\Hp ProBook\Desktop\OglasiZaPosao\Entities\obj\Debug\netcoreapp3.1\Entities.AssemblyInfo.cs
-C:\Users\Hp ProBook\Desktop\OglasiZaPosao\Entities\obj\Debug\netcoreapp3.1\Entities.csproj.CoreCompileInputs.cache

@@ -1,0 +1,192 @@
+﻿@page "/editkorisnik/{id:int}"
+
+@using Entities
+@using BusinessLayer.Abstract
+@using System.ComponentModel.DataAnnotations
+
+@inject IKorisnikBusiness korisnikBus
+@inject NavigationManager Navigation
+
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<h3>Edit profil</h3>
+
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="Save">
+
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Naziv korisnika</label>
+            <InputText class="form-control"
+                       @bind-Value="model.NazivKorisnika" />
+        </div>
+
+        <div class="mb-3">
+            <label>Email</label>
+            <InputText class="form-control"
+                       @bind-Value="model.EmailKorisnika" />
+        </div>
+
+        <div class="mb-3">
+            <label>Novi password</label>
+            <InputText type="password"
+                       class="form-control"
+                       @bind-Value="newPassword" />
+        </div>
+
+        <div class="mb-3">
+            <label>Potvrdi password</label>
+            <InputText type="password"
+                       class="form-control"
+                       @bind-Value="confirmPassword" />
+        </div>
+
+        <div class="mb-3">
+            <label>Opis</label>
+            <InputTextArea class="form-control"
+                           @bind-Value="model.OpisKorisnika" />
+        </div>
+
+        <div class="mb-3">
+            <label>Veštine</label>
+            <InputTextArea class="form-control"
+                           @bind-Value="model.VestineKorisnika" />
+        </div>
+
+        @if (saveError != null)
+        {
+            <div class="alert alert-danger">@saveError</div>
+        }
+
+        <button class="btn btn-success">Save</button>
+
+        <button type="button"
+                class="btn btn-secondary ms-2"
+                @onclick="Cancel">
+            Cancel
+        </button>
+
+    </EditForm>
+}
+
+@code {
+
+    [Parameter]
+    public int id { get; set; }
+
+    private bool isLoading = true;
+
+    private string? errorMessage;
+    private string? saveError;
+
+    private string? newPassword;
+    private string? confirmPassword;
+
+    private EditModel model = new();
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            var korisnik = korisnikBus.GetById(id);
+
+            if (korisnik == null || korisnik.IdKorisnika == 0)
+            {
+                errorMessage = "Korisnik nije pronađen.";
+                return;
+            }
+
+            model = new EditModel
+            {
+                NazivKorisnika = korisnik.NazivKorisnika,
+                EmailKorisnika = korisnik.EmailKorisnika,
+                OpisKorisnika = korisnik.OpisKorisnika,
+                VestineKorisnika = korisnik.VestineKorisnika
+            };
+        }
+        catch
+        {
+            errorMessage = "Greška pri učitavanju korisnika.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void Save()
+    {
+        saveError = null;
+
+        // Password validation (UI layer)
+        if (!string.IsNullOrWhiteSpace(newPassword))
+        {
+            if (newPassword.Length < 6)
+            {
+                saveError = "Password mora imati najmanje 6 karaktera.";
+                return;
+            }
+
+            if (newPassword != confirmPassword)
+            {
+                saveError = "Passwordi se ne poklapaju.";
+                return;
+            }
+        }
+
+        try
+        {
+            var entity = new Korisnik
+            {
+                IdKorisnika = id,
+                NazivKorisnika = model.NazivKorisnika,
+                EmailKorisnika = model.EmailKorisnika,
+                OpisKorisnika = model.OpisKorisnika,
+                VestineKorisnika = model.VestineKorisnika
+            };
+
+            korisnikBus.UpdateKorisnik(entity, newPassword);
+
+            Navigation.NavigateTo($"/korisnik/{id}");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            saveError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            saveError = ex.Message;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo($"/korisnik/{id}");
+    }
+
+    public class EditModel
+    {
+        [Required(ErrorMessage = "Naziv korisnika je obavezan")]
+        public string? NazivKorisnika { get; set; }
+
+        [Required(ErrorMessage = "Email je obavezan")]
+        [EmailAddress(ErrorMessage = "Email nije validan")]
+        public string? EmailKorisnika { get; set; }
+
+        public string? OpisKorisnika { get; set; }
+
+        public string? VestineKorisnika { get; set; }
+    }
+
+}
