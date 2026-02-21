@@ -1,5 +1,4 @@
 ﻿@page "/editoglas/{id:int}"
-@rendermode InteractiveServer
 
 @using System.ComponentModel.DataAnnotations
 @using BusinessLayer.Abstract
@@ -9,8 +8,6 @@
 @inject IKategorijaBusiness kategorijaBus
 @inject IKorisnikBusiness korisnikBus
 @inject NavigationManager Navigation
-
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
 <PageTitle>Edit oglas</PageTitle>
 

@@ -1,5 +1,4 @@
 ﻿@page "/oglas/{id:int}"
-@rendermode InteractiveServer
 
 @using Entities
 @using BusinessLayer.Abstract
@@ -9,8 +8,6 @@
 @inject IPrijavaBusiness prijavaBus
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
-
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
 <PageTitle>Oglas</PageTitle>
 

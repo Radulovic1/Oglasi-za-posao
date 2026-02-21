@@ -85,13 +85,9 @@ namespace BusinessLayer.Impl
             if (!IsAllowedStatus(status))
                 throw new Exception("Status nije validan. Dozvoljeno: Na čekanju / Prihvaćen / Odbijen.");
 
+            // ✅ Admin NE SME da menja status/komentar
             if (currentUserRole == "Admin")
-            {
-                prijava.StatusPrijave = status;
-                prijava.KomentarNaPrijavi = komentar ?? "";
-                _prijavaRepo.Update(prijava);
-                return;
-            }
+                throw new UnauthorizedAccessException("Admin ne može menjati status ili komentar prijave.");
 
             if (currentUserRole != "Poslodavac")
                 throw new UnauthorizedAccessException("Nemate dozvolu.");

@@ -1,7 +1,6 @@
 ﻿@page "/korisnici"
 @using BusinessLayer.Abstract
 @using Entities
-@rendermode InteractiveServer
 
 @inject IKorisnikBusiness korisnikBus
 @inject IJSRuntime JS
@@ -13,12 +12,12 @@
 
 @if (!string.IsNullOrEmpty(errorMessage))
 {
-    <div class="alert alert-danger">
-        @errorMessage
-    </div>
+    <div class="alert alert-danger">@errorMessage</div>
 }
 
-<table class="table text-center">
+<div class="text-muted mb-3">Total: @all.Count</div>
+
+<table class="table text-center align-middle">
     <thead>
         <tr>
             <th>#</th>
@@ -31,58 +30,64 @@
     </thead>
 
     <tbody>
-        @foreach (var k in korisnici)
+        @if (all.Count == 0)
         {
-            <tr>
-                <td>@(korisnici.IndexOf(k) + 1)</td>
+            <tr><td colspan="6" class="text-muted">Nema korisnika.</td></tr>
+        }
+        else
+        {
+            @for (int i = 0; i < all.Count; i++)
+            {
+                var k = all[i];
 
-                <td>
-                    <a href="/korisnik/@k.IdKorisnika" class="fw-bold text-decoration-none">
-                        @k.NazivKorisnika
-                    </a>
-                </td>
+                <tr>
+                    <td>@(i + 1)</td>
 
-                <td>@k.TipKorisnika</td>
+                    <td>
+                        <a href="/korisnik/@k.IdKorisnika" class="fw-bold text-decoration-none">
+                            @k.NazivKorisnika
+                        </a>
+                    </td>
 
-                <td>@(k.Suspendovan ? "Da" : "Ne")</td>
+                    <td>@k.TipKorisnika</td>
+                    <td>@(k.Suspendovan ? "Da" : "Ne")</td>
+                    <td>@k.DatumRegistracije.ToString("dd.MM.yyyy")</td>
 
-                <td>@k.DatumRegistracije.ToString("dd.MM.yyyy")</td>
-
-                <td>
-                    @if (korisnikBus.IsCurrentUser(k.IdKorisnika))
-                    {
-                        <button class="btn btn-warning btn-sm me-2"
-                                @onclick="() => Edit(k.IdKorisnika)">
-                            Edit
-                        </button>
-                    }
-
-                    @if (korisnikBus.IsAdmin() && k.TipKorisnika != "Admin")
-                    {
-                        @if (!k.Suspendovan)
+                    <td>
+                        @if (korisnikBus.IsCurrentUser(k.IdKorisnika))
                         {
-                            <button class="btn btn-danger btn-sm"
-                                    @onclick="() => Suspend(k.IdKorisnika)">
-                                Suspenduj
+                            <button class="btn btn-warning btn-sm me-2"
+                                    @onclick="() => Edit(k.IdKorisnika)">
+                                Edit
                             </button>
                         }
-                        else
+
+                        @if (korisnikBus.IsAdmin() && k.TipKorisnika != "Admin")
                         {
-                            <button class="btn btn-success btn-sm"
-                                    @onclick="() => Unsuspend(k.IdKorisnika)">
-                                Unsuspenduj
-                            </button>
+                            @if (!k.Suspendovan)
+                            {
+                                <button class="btn btn-danger btn-sm"
+                                        @onclick="() => Suspend(k.IdKorisnika)">
+                                    Suspenduj
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-success btn-sm"
+                                        @onclick="() => Unsuspend(k.IdKorisnika)">
+                                    Unsuspenduj
+                                </button>
+                            }
                         }
-                    }
-                </td>
-            </tr>
+                    </td>
+                </tr>
+            }
         }
     </tbody>
 </table>
 
 @code {
-
-    private List<Korisnik> korisnici = new();
+    private List<Korisnik> all = new();
     private string? errorMessage;
 
     protected override void OnInitialized()
@@ -92,13 +97,10 @@
 
     private void Load()
     {
-        korisnici = korisnikBus.GetKorisnici();
+        all = korisnikBus.GetKorisnici();
     }
 
-    private void Edit(int id)
-    {
-        Navigation.NavigateTo($"/editkorisnik/{id}");
-    }
+    private void Edit(int id) => Navigation.NavigateTo($"/editkorisnik/{id}");
 
     private async Task Suspend(int id)
     {

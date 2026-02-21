@@ -1,5 +1,4 @@
 ﻿@page "/oglasi"
-@rendermode InteractiveServer
 
 @using Entities
 @using BusinessLayer.Abstract
@@ -9,8 +8,6 @@
 @inject IPrijavaBusiness prijavaBus
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
-
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
 <PageTitle>Oglasi</PageTitle>
 
@@ -25,6 +22,8 @@
 {
     <div class="alert alert-info">@infoMessage</div>
 }
+
+<div class="text-muted mb-3">Total: @all.Count</div>
 
 <table class="table text-center align-middle">
     <thead>
@@ -42,78 +41,86 @@
     </thead>
 
     <tbody>
-        @foreach (var o in oglasi)
+        @if (all.Count == 0)
         {
             <tr>
-                <td>@(oglasi.IndexOf(o) + 1)</td>
-
-                <td>
-                    <a class="fw-bold text-decoration-none" href="/oglas/@o.IdOglasa">
-                        @o.NazivPozicije
-                    </a>
-                </td>
-
-                <td style="max-width: 350px; text-align:left;">
-                    @o.OpisPosla
-                </td>
-
-                <td>@o.DatumObjaveOglasa.ToString("dd.MM.yyyy")</td>
-                <td>@o.DatumIstekaOglasa.ToString("dd.MM.yyyy")</td>
-                <td>@o.Plata.ToString("N2")</td>
-                <td>@o.StatusOglasa</td>
-
-                <td>
-                    @{
-                        var name = GetPoslodavacName(o.IdPoslodavca);
-                        var hasUser = poslodavacExists.ContainsKey(o.IdPoslodavca) && poslodavacExists[o.IdPoslodavca];
-
-                        if (o.IdPoslodavca > 0 && hasUser)
-                        {
-                            <a class="text-decoration-none" href="/korisnik/@o.IdPoslodavca">@name</a>
-                        }
-                        else
-                        {
-                            @name
-                        }
-                    }
-                </td>
-
-                <td style="min-width: 230px;">
-                    @* EDIT: only owner poslodavac *@
-                    @if (IsOwnerPoslodavac(o))
-                    {
-                        <button class="btn btn-warning btn-sm me-2"
-                                @onclick="() => Edit(o.IdOglasa)">
-                            Edit
-                        </button>
-                    }
-
-                    @* DELETE: owner poslodavac (even if suspended) OR admin *@
-                    @if (CanDelete(o))
-                    {
-                        <button class="btn btn-danger btn-sm me-2"
-                                @onclick="() => Delete(o.IdOglasa)">
-                            Delete
-                        </button>
-                    }
-
-                    @* APPLY: only kandidat *@
-                    @if (currentUserRole == "Kandidat")
-                    {
-                        <button class="btn btn-primary btn-sm"
-                                disabled="@(!CanApply(o))"
-                                @onclick="() => Apply(o.IdOglasa)">
-                            Apply
-                        </button>
-                    }
-                </td>
+                <td colspan="9" class="text-muted">Nema oglasa.</td>
             </tr>
+        }
+        else
+        {
+            @for (int i = 0; i < all.Count; i++)
+            {
+                var o = all[i];
+
+                <tr>
+                    <td>@(i + 1)</td>
+
+                    <td>
+                        <a class="fw-bold text-decoration-none" href="/oglas/@o.IdOglasa">
+                            @o.NazivPozicije
+                        </a>
+                    </td>
+
+                    <td style="max-width: 350px; text-align:left;">
+                        @o.OpisPosla
+                    </td>
+
+                    <td>@o.DatumObjaveOglasa.ToString("dd.MM.yyyy")</td>
+                    <td>@o.DatumIstekaOglasa.ToString("dd.MM.yyyy")</td>
+                    <td>@o.Plata.ToString("N2")</td>
+                    <td>@o.StatusOglasa</td>
+
+                    <td>
+                        @{
+                            var name = GetPoslodavacName(o.IdPoslodavca);
+                            var hasUser = poslodavacExists.ContainsKey(o.IdPoslodavca) && poslodavacExists[o.IdPoslodavca];
+
+                            if (o.IdPoslodavca > 0 && hasUser)
+                            {
+                                <a class="text-decoration-none" href="/korisnik/@o.IdPoslodavca">@name</a>
+                            }
+                            else
+                            {
+                                @name
+                            }
+                        }
+                    </td>
+
+                    <td style="min-width: 230px;">
+                        @if (IsOwnerPoslodavac(o))
+                        {
+                            <button class="btn btn-warning btn-sm me-2"
+                                    @onclick="() => Edit(o.IdOglasa)">
+                                Edit
+                            </button>
+                        }
+
+                        @if (CanDelete(o))
+                        {
+                            <button class="btn btn-danger btn-sm me-2"
+                                    @onclick="() => Delete(o.IdOglasa)">
+                                Delete
+                            </button>
+                        }
+
+                        @if (currentUserRole == "Kandidat")
+                        {
+                            <button class="btn btn-primary btn-sm"
+                                    disabled="@(!CanApply(o))"
+                                    @onclick="() => ApplyToOglas(o.IdOglasa)">
+                                Apply
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
         }
     </tbody>
 </table>
 
 @code {
-    private List<Oglas> oglasi = new();
+    private List<Oglas> all = new();
 
     private string? errorMessage;
     private string? infoMessage;
@@ -122,24 +129,18 @@
     private string currentUserRole = "";
     private bool currentUserSuspended;
 
-    // for display (avoid calling DB every render)
     private Dictionary<int, string> poslodavacNames = new();
     private Dictionary<int, bool> poslodavacExists = new();
 
-    // kandidat: set of oglas IDs he already applied to
     private HashSet<int> appliedOglasIds = new();
 
     protected override void OnInitialized()
     {
-        Load();
+        LoadAll();
     }
 
-    private void Load()
+    private void LoadAll()
     {
-        errorMessage = null;
-        infoMessage = null;
-
-        // current user
         var current = korisnikBus.GetCurrentUser();
         if (current != null && current.IdKorisnika != 0)
         {
@@ -154,14 +155,12 @@
             currentUserSuspended = false;
         }
 
-        // load oglasi
-        oglasi = oglasBus.GetAll();
+        all = oglasBus.GetAll();
 
-        // build poslodavac lookup
         poslodavacNames.Clear();
         poslodavacExists.Clear();
 
-        foreach (var o in oglasi)
+        foreach (var o in all)
         {
             if (o.IdPoslodavca <= 0)
             {
@@ -186,7 +185,6 @@
             }
         }
 
-        // kandidat applied set
         appliedOglasIds.Clear();
         if (currentUserRole == "Kandidat" && currentUserId > 0)
         {
@@ -197,12 +195,9 @@
     }
 
     private string GetPoslodavacName(int idPoslodavca)
-    {
-        if (poslodavacNames.TryGetValue(idPoslodavca, out var name))
-            return name;
-
-        return idPoslodavca > 0 ? $"#{idPoslodavca}" : "(nepoznat)";
-    }
+        => poslodavacNames.TryGetValue(idPoslodavca, out var name)
+            ? name
+            : (idPoslodavca > 0 ? $"#{idPoslodavca}" : "(nepoznat)");
 
     private bool IsOwnerPoslodavac(Oglas o)
         => currentUserRole == "Poslodavac" && currentUserId > 0 && o.IdPoslodavca == currentUserId;
@@ -229,10 +224,7 @@
         return true;
     }
 
-    private void Edit(int id)
-    {
-        Navigation.NavigateTo($"/editoglas/{id}");
-    }
+    private void Edit(int id) => Navigation.NavigateTo($"/editoglas/{id}");
 
     private async Task Delete(int id)
     {
@@ -243,7 +235,7 @@
         {
             errorMessage = null;
             oglasBus.DeleteOglas(id, currentUserId, currentUserRole);
-            Load();
+            LoadAll();
         }
         catch (Exception ex)
         {
@@ -251,7 +243,7 @@
         }
     }
 
-    private async Task Apply(int oglasId)
+    private async Task ApplyToOglas(int oglasId)
     {
         var confirm = await JS.InvokeAsync<bool>("confirm", "Prijaviti se na oglas?");
         if (!confirm) return;

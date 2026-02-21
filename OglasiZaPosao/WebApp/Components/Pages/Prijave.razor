@@ -1,5 +1,4 @@
 ﻿@page "/prijave"
-@rendermode InteractiveServer
 
 @using Entities
 @using BusinessLayer.Abstract
@@ -9,8 +8,6 @@
 @inject IKorisnikBusiness korisnikBus
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
-
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
 <PageTitle>Prijave</PageTitle>
 
@@ -46,15 +43,6 @@ else
                     {
                         <th>Oglas</th>
                         <th>Poslodavac</th>
-                        <th>Datum prijave</th>
-                        <th>Status</th>
-                        <th>Komentar</th>
-                        <th>Akcije</th>
-                    }
-                    else if (mode == "poslodavac")
-                    {
-                        <th>Kandidat</th>
-                        <th>Oglas</th>
                         <th>Datum prijave</th>
                         <th>Status</th>
                         <th>Komentar</th>
@@ -103,18 +91,19 @@ else
                                     @r.KandidatNaziv
                                 </a>
                             </td>
+
                             <td>
                                 <a class="fw-bold text-decoration-none" href="/oglas/@r.IdOglasa">
                                     @r.NazivPozicije
                                 </a>
                             </td>
+
                             <td>@r.DatumPrijave.ToString("dd.MM.yyyy")</td>
 
                             <td style="min-width: 160px;">
-                                @if (editingId == r.IdPrijave)
+                                @if (mode == "poslodavac" && editingId == r.IdPrijave)
                                 {
-                                    <InputSelect class="form-control"
-                                                 @bind-Value="editStatus">
+                                    <InputSelect class="form-control" @bind-Value="editStatus">
                                         <option value="Na čekanju">Na čekanju</option>
                                         <option value="Prihvaćen">Prihvaćen</option>
                                         <option value="Odbijen">Odbijen</option>
@@ -127,10 +116,9 @@ else
                             </td>
 
                             <td style="min-width: 260px;">
-                                @if (editingId == r.IdPrijave)
+                                @if (mode == "poslodavac" && editingId == r.IdPrijave)
                                 {
-                                    <InputTextArea class="form-control"
-                                                   @bind-Value="editKomentar" />
+                                    <InputTextArea class="form-control" @bind-Value="editKomentar" />
                                 }
                                 else
                                 {
@@ -139,25 +127,35 @@ else
                             </td>
 
                             <td style="min-width: 220px;">
-                                @if (editingId == r.IdPrijave)
+                                @if (mode == "poslodavac")
                                 {
-                                    <button class="btn btn-success btn-sm me-2"
-                                            @onclick="() => SaveEdit(r.IdPrijave)">
-                                        Save
-                                    </button>
+                                    @if (editingId == r.IdPrijave)
+                                    {
+                                        <button class="btn btn-success btn-sm me-2"
+                                                @onclick="() => SaveEdit(r.IdPrijave)">
+                                            Save
+                                        </button>
 
-                                    <button class="btn btn-secondary btn-sm"
-                                            @onclick="CancelEdit">
-                                        Cancel
-                                    </button>
+                                        <button class="btn btn-secondary btn-sm"
+                                                @onclick="CancelEdit">
+                                            Cancel
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-warning btn-sm me-2"
+                                                @onclick="() => StartEdit(r)">
+                                            Edit
+                                        </button>
+
+                                        <button class="btn btn-danger btn-sm"
+                                                @onclick="() => DeleteAsAdminOrPoslodavac(r.IdPrijave)">
+                                            Delete
+                                        </button>
+                                    }
                                 }
-                                else
+                                else if (mode == "admin")
                                 {
-                                    <button class="btn btn-warning btn-sm me-2"
-                                            @onclick="() => StartEdit(r)">
-                                        Edit
-                                    </button>
-
                                     <button class="btn btn-danger btn-sm"
                                             @onclick="() => DeleteAsAdminOrPoslodavac(r.IdPrijave)">
                                         Delete
@@ -174,7 +172,7 @@ else
 
 @code {
     private Korisnik? current;
-    private string mode = ""; // kandidat / poslodavac / admin
+    private string mode = ""; // kandidat / poslodavac / admin / guest
 
     private string? errorMessage;
 
@@ -280,6 +278,8 @@ else
 
     private void StartEdit(Row r)
     {
+        if (mode != "poslodavac") return;
+
         editingId = r.IdPrijave;
         editStatus = r.StatusPrijave;
         editKomentar = r.Komentar;
@@ -322,9 +322,7 @@ else
         {
             errorMessage = null;
 
-            // Admin može; Poslodavac ovde može (pošto je to "Delete" dugme),
-            // ali pravilo će se realno proveriti u business sloju (Withdraw dozvoljava samo Kandidat/Admin).
-            // Ako želiš da Poslodavac može delete tuđe prijave, reci i dodamo posebno pravilo.
+            // Withdraw treba da dozvoli adminu; poslodavcu zavisi od tvog business pravila.
             prijavaBus.Withdraw(prijavaId, current!.IdKorisnika, current!.TipKorisnika ?? "");
 
             Load();

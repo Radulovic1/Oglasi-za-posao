@@ -7,8 +7,6 @@
 @inject IKorisnikBusiness korisnikBus
 @inject NavigationManager Navigation
 
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
-
 <h3>Edit profil</h3>
 
 @if (isLoading)
@@ -22,7 +20,6 @@ else if (errorMessage != null)
 else
 {
     <EditForm Model="model" OnValidSubmit="Save">
-
         <DataAnnotationsValidator />
         <ValidationSummary />
 
@@ -30,12 +27,14 @@ else
             <label>Naziv korisnika</label>
             <InputText class="form-control"
                        @bind-Value="model.NazivKorisnika" />
+            <ValidationMessage For="() => model.NazivKorisnika" />
         </div>
 
         <div class="mb-3">
             <label>Email</label>
             <InputText class="form-control"
                        @bind-Value="model.EmailKorisnika" />
+            <ValidationMessage For="() => model.EmailKorisnika" />
         </div>
 
         <div class="mb-3">
@@ -76,7 +75,6 @@ else
                 @onclick="Cancel">
             Cancel
         </button>
-
     </EditForm>
 }
 
@@ -182,11 +180,12 @@ else
 
         [Required(ErrorMessage = "Email je obavezan")]
         [EmailAddress(ErrorMessage = "Email nije validan")]
+        [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+            ErrorMessage = "Email mora biti u formatu npr. email@domen.com")]
         public string? EmailKorisnika { get; set; }
 
         public string? OpisKorisnika { get; set; }
 
         public string? VestineKorisnika { get; set; }
     }
-
 }
