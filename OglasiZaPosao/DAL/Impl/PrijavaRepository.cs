@@ -14,122 +14,224 @@ namespace DAL.Impl
     {
         public bool Add(Prijava item)
         {
-            using (SqlConnection sqlConnection = new SqlConnection(DataBaseConstant.ConnectionString))
-            {
-                sqlConnection.Open();
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
 
-                SqlCommand cmd = sqlConnection.CreateCommand();
-                cmd.CommandText = @"INSERT INTO Prijava
-                (StatusPrijave, KomentarNaPrijavi, IdKandidata, IdOglasa)
-                VALUES
-                (@StatusPrijave, @KomentarNaPrijavi, @IdKandidata, @IdOglasa)";
+            sqlConnection.Open();
 
-                cmd.Parameters.AddWithValue("@StatusPrijave", item.StatusPrijave);
-                cmd.Parameters.AddWithValue("@KomentarNaPrijavi", item.KomentarNaPrijavi);
-                cmd.Parameters.AddWithValue("@IdKandidata", item.IdKandidata);
-                cmd.Parameters.AddWithValue("@IdOglasa", item.IdOglasa);
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = @"
+                INSERT INTO Prijava (StatusPrijave, KomentarNaPrijavi, IdKandidata, IdOglasa)
+                VALUES (@StatusPrijave, @KomentarNaPrijavi, @IdKandidata, @IdOglasa)";
 
-                return cmd.ExecuteNonQuery() > 0;
-            }
+            cmd.Parameters.AddWithValue("@StatusPrijave", item.StatusPrijave ?? "");
+            cmd.Parameters.AddWithValue("@KomentarNaPrijavi", item.KomentarNaPrijavi ?? "");
+            cmd.Parameters.AddWithValue("@IdKandidata", item.IdKandidata);
+            cmd.Parameters.AddWithValue("@IdOglasa", item.IdOglasa);
+
+            return cmd.ExecuteNonQuery() > 0;
         }
 
-        public bool Delete(int Id)
+        public bool Delete(int id)
         {
-            using (SqlConnection sqlConnection = new SqlConnection(DataBaseConstant.ConnectionString))
-            {
-                sqlConnection.Open();
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
 
-                SqlCommand cmd = sqlConnection.CreateCommand();
-                cmd.CommandText = "DELETE FROM Prijava WHERE IdPrijave=@x";
-                cmd.Parameters.AddWithValue("@x", Id);
+            sqlConnection.Open();
 
-                return cmd.ExecuteNonQuery() > 0;
-            }
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = "DELETE FROM Prijava WHERE IdPrijave=@x";
+            cmd.Parameters.AddWithValue("@x", id);
+
+            return cmd.ExecuteNonQuery() > 0;
         }
 
         public Prijava Get(int id)
         {
-            using (SqlConnection sqlConnection = new SqlConnection(DataBaseConstant.ConnectionString))
-            {
-                sqlConnection.Open();
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
 
-                SqlCommand cmd = sqlConnection.CreateCommand();
-                cmd.CommandText = "SELECT * FROM Prijava WHERE IdPrijave=@x";
-                cmd.Parameters.AddWithValue("@x", id);
+            sqlConnection.Open();
 
-                SqlDataReader reader = cmd.ExecuteReader();
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = "SELECT * FROM Prijava WHERE IdPrijave=@x";
+            cmd.Parameters.AddWithValue("@x", id);
 
-                if (reader.Read())
-                {
-                    Prijava prijava = new Prijava();
+            using SqlDataReader reader = cmd.ExecuteReader();
 
-                    prijava.IdPrijave = reader.GetInt32(0);
-                    prijava.DatumPrijave = reader.GetDateTime(1);
-                    prijava.StatusPrijave = reader.GetString(2);
-                    prijava.KomentarNaPrijavi = reader.GetString(3);
-                    prijava.IdKandidata = reader.GetInt32(4);
-                    prijava.IdOglasa = reader.GetInt32(5);
+            if (reader.Read())
+                return Map(reader);
 
-                    return prijava;
-                }
-
-                return new Prijava();
-            }
+            return new Prijava();
         }
 
         public List<Prijava> GetAll()
         {
-            List<Prijava> list = new List<Prijava>();
+            List<Prijava> list = new();
 
-            using (SqlConnection sqlConnection = new SqlConnection(DataBaseConstant.ConnectionString))
-            {
-                sqlConnection.Open();
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
 
-                SqlCommand cmd = sqlConnection.CreateCommand();
-                cmd.CommandText = "SELECT * FROM Prijava";
+            sqlConnection.Open();
 
-                SqlDataReader reader = cmd.ExecuteReader();
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = "SELECT * FROM Prijava ORDER BY DatumPrijave DESC";
 
-                while (reader.Read())
-                {
-                    Prijava prijava = new Prijava();
+            using SqlDataReader reader = cmd.ExecuteReader();
 
-                    prijava.IdPrijave = reader.GetInt32(0);
-                    prijava.DatumPrijave = reader.GetDateTime(1);
-                    prijava.StatusPrijave = reader.GetString(2);
-                    prijava.KomentarNaPrijavi = reader.GetString(3);
-                    prijava.IdKandidata = reader.GetInt32(4);
-                    prijava.IdOglasa = reader.GetInt32(5);
+            while (reader.Read())
+                list.Add(Map(reader));
 
-                    list.Add(prijava);
-                }
-
-                return list;
-            }
+            return list;
         }
 
         public bool Update(Prijava item)
         {
-            using (SqlConnection sqlConnection = new SqlConnection(DataBaseConstant.ConnectionString))
-            {
-                sqlConnection.Open();
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
 
-                SqlCommand cmd = sqlConnection.CreateCommand();
-                cmd.CommandText = @"UPDATE Prijava SET
+            sqlConnection.Open();
+
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = @"
+                UPDATE Prijava SET
                     StatusPrijave=@StatusPrijave,
-                    KomentarNaPrijavi=@KomentarNaPrijavi,
-                    IdKandidata=@IdKandidata,
-                    IdOglasa=@IdOglasa
-                    WHERE IdPrijave=@IdPrijave";
+                    KomentarNaPrijavi=@KomentarNaPrijavi
+                WHERE IdPrijave=@IdPrijave";
 
-                cmd.Parameters.AddWithValue("@StatusPrijave", item.StatusPrijave);
-                cmd.Parameters.AddWithValue("@KomentarNaPrijavi", item.KomentarNaPrijavi);
-                cmd.Parameters.AddWithValue("@IdKandidata", item.IdKandidata);
-                cmd.Parameters.AddWithValue("@IdOglasa", item.IdOglasa);
-                cmd.Parameters.AddWithValue("@IdPrijave", item.IdPrijave);
+            cmd.Parameters.AddWithValue("@StatusPrijave", item.StatusPrijave ?? "");
+            cmd.Parameters.AddWithValue("@KomentarNaPrijavi", item.KomentarNaPrijavi ?? "");
+            cmd.Parameters.AddWithValue("@IdPrijave", item.IdPrijave);
 
-                return cmd.ExecuteNonQuery() > 0;
-            }
+            return cmd.ExecuteNonQuery() > 0;
+        }
+
+        public Prijava GetByKandidatAndOglas(int kandidatId, int oglasId)
+        {
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
+
+            sqlConnection.Open();
+
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = @"
+                SELECT * FROM Prijava
+                WHERE IdKandidata=@k AND IdOglasa=@o";
+
+            cmd.Parameters.AddWithValue("@k", kandidatId);
+            cmd.Parameters.AddWithValue("@o", oglasId);
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            if (reader.Read())
+                return Map(reader);
+
+            return new Prijava();
+        }
+
+        public List<Prijava> GetByKandidatId(int kandidatId)
+        {
+            List<Prijava> list = new();
+
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
+
+            sqlConnection.Open();
+
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = @"
+                SELECT * FROM Prijava
+                WHERE IdKandidata=@k
+                ORDER BY DatumPrijave DESC";
+
+            cmd.Parameters.AddWithValue("@k", kandidatId);
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+                list.Add(Map(reader));
+
+            return list;
+        }
+
+        public List<Prijava> GetByOglasId(int oglasId)
+        {
+            List<Prijava> list = new();
+
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
+
+            sqlConnection.Open();
+
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = @"
+                SELECT * FROM Prijava
+                WHERE IdOglasa=@o
+                ORDER BY DatumPrijave DESC";
+
+            cmd.Parameters.AddWithValue("@o", oglasId);
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+                list.Add(Map(reader));
+
+            return list;
+        }
+
+        public List<Prijava> GetForPoslodavac(int poslodavacId)
+        {
+            // sve prijave na oglase tog poslodavca
+            List<Prijava> list = new();
+
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
+
+            sqlConnection.Open();
+
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = @"
+                SELECT p.*
+                FROM Prijava p
+                INNER JOIN Oglas o ON o.IdOglasa = p.IdOglasa
+                WHERE o.IdPoslodavca=@pid
+                ORDER BY p.DatumPrijave DESC";
+
+            cmd.Parameters.AddWithValue("@pid", poslodavacId);
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+                list.Add(Map(reader));
+
+            return list;
+        }
+
+        public int CountByOglasId(int oglasId)
+        {
+            using SqlConnection sqlConnection =
+                new SqlConnection(DataBaseConstant.ConnectionString);
+
+            sqlConnection.Open();
+
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM Prijava WHERE IdOglasa=@o";
+            cmd.Parameters.AddWithValue("@o", oglasId);
+
+            return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+
+        private Prijava Map(SqlDataReader reader)
+        {
+            return new Prijava
+            {
+                IdPrijave = reader.GetInt32(0),
+                DatumPrijave = reader.GetDateTime(1),
+                StatusPrijave = reader.GetString(2),
+                KomentarNaPrijavi = reader.GetString(3),
+                IdKandidata = reader.GetInt32(4),
+                IdOglasa = reader.GetInt32(5)
+            };
         }
     }
 }

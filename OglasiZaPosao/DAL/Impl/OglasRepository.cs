@@ -146,5 +146,25 @@ namespace DAL.Impl
                 return cmd.ExecuteNonQuery() > 0;
             }
         }
+
+        public int CloseAllByPoslodavacId(int poslodavacId)
+        {
+            using (SqlConnection sqlConnection = new SqlConnection(DataBaseConstant.ConnectionString))
+            {
+                sqlConnection.Open();
+
+                SqlCommand cmd = sqlConnection.CreateCommand();
+                cmd.CommandText = @"
+            UPDATE Oglas
+            SET StatusOglasa = N'Zatvoren',
+                DatumIstekaOglasa = GETDATE()
+            WHERE IdPoslodavca = @IdPoslodavca
+              AND StatusOglasa <> N'Zatvoren'";
+
+                cmd.Parameters.AddWithValue("@IdPoslodavca", poslodavacId);
+
+                return cmd.ExecuteNonQuery();
+            }
+        }
     }
 }

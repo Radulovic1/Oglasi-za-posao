@@ -1,0 +1,220 @@
+﻿@page "/kategorije"
+@using BusinessLayer.Abstract
+@using Entities
+
+@inject IKategorijaBusiness kategorijaBus
+@inject IJSRuntime JS
+
+<PageTitle>Kategorije</PageTitle>
+
+<h1>Kategorije</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+
+<div class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label">Nova kategorija</label>
+        <input class="form-control"
+               placeholder="Naziv kategorije"
+               @bind="novaKategorijaNaziv" />
+    </div>
+
+    <div class="col-12 col-md-2">
+        <button class="btn btn-primary w-100"
+                @onclick="AddKategorija">
+            Add
+        </button>
+    </div>
+
+    <div class="col-12 col-md-4 text-muted">
+        Total: @all.Count
+    </div>
+</div>
+
+<table class="table text-center align-middle">
+    <thead>
+        <tr>
+            <th style="width:80px;">#</th>
+            <th>Naziv kategorije</th>
+            <th style="width:220px;">Akcije</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (all.Count == 0)
+        {
+            <tr>
+                <td colspan="3" class="text-muted">Nema kategorija.</td>
+            </tr>
+        }
+        else
+        {
+            @for (int i = 0; i < all.Count; i++)
+            {
+                var item = all[i];
+
+                <tr>
+                    <td>@(i + 1)</td>
+
+                    <td class="text-start">
+                        @if (editingId == item.IdKategorije)
+                        {
+                            <input class="form-control" @bind="editNaziv" />
+                        }
+                        else
+                        {
+                            <a class="text-decoration-none fw-bold"
+                               href="/oglasi?kategorijaId=@item.IdKategorije">
+                                @item.NazivKategorije
+                            </a>
+                        }
+                    </td>
+
+                    <td>
+                        @if (editingId == item.IdKategorije)
+                        {
+                            <button class="btn btn-success btn-sm me-2"
+                                    @onclick="() => SaveEdit(item.IdKategorije)">
+                                Save
+                            </button>
+
+                            <button class="btn btn-secondary btn-sm"
+                                    @onclick="CancelEdit">
+                                Cancel
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-warning btn-sm me-2"
+                                    @onclick="() => StartEdit(item)">
+                                Edit
+                            </button>
+
+                            <button class="btn btn-danger btn-sm"
+                                    @onclick="async () => await ConfirmDelete(item.IdKategorije)">
+                                Delete
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Kategorija> all = new();
+
+    private string novaKategorijaNaziv = string.Empty;
+
+    private int? editingId = null;
+    private string editNaziv = string.Empty;
+
+    private string? errorMessage;
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        all = kategorijaBus.GetKategorije();
+    }
+
+    private void AddKategorija()
+    {
+        if (string.IsNullOrWhiteSpace(novaKategorijaNaziv))
+            return;
+
+        try
+        {
+            errorMessage = null;
+
+            kategorijaBus.AddKategorija(new Kategorija
+            {
+                NazivKategorije = novaKategorijaNaziv
+            });
+
+            novaKategorijaNaziv = string.Empty;
+            LoadData();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void StartEdit(Kategorija item)
+    {
+        errorMessage = null;
+        editingId = item.IdKategorije;
+        editNaziv = item.NazivKategorije ?? "";
+    }
+
+    private void SaveEdit(int id)
+    {
+        try
+        {
+            errorMessage = null;
+
+            kategorijaBus.UpdateKategorija(new Kategorija
+            {
+                IdKategorije = id,
+                NazivKategorije = editNaziv
+            });
+
+            editingId = null;
+            editNaziv = string.Empty;
+            LoadData();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        editNaziv = string.Empty;
+    }
+
+    private async Task ConfirmDelete(int id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Da li ste sigurni da želite obrisati kategoriju?"
+        );
+
+        if (!confirmed) return;
+
+        try
+        {
+            errorMessage = null;
+            kategorijaBus.DeleteKategorija(id);
+            LoadData();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

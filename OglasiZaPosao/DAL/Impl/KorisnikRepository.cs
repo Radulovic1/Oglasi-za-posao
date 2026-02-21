@@ -21,10 +21,10 @@ namespace DAL.Impl
             @"INSERT INTO Korisnik
             (NazivKorisnika, EmailKorisnika, LozinkaHashKorisnika,
              TipKorisnika, OpisKorisnika, VestineKorisnika,
-             DatumRegistracije, RefreshToken, RefreshTokenExpiry)
+             DatumRegistracije, RefreshToken, RefreshTokenExpiry, Suspendovan)
             VALUES
             (@Naziv, @Email, @Lozinka, @Tip, @Opis, @Vestine,
-             @Datum, @RefreshToken, @RefreshExpiry)";
+             @Datum, @RefreshToken, @RefreshExpiry, @Suspendovan)";
 
             cmd.Parameters.AddWithValue("@Naziv", item.NazivKorisnika);
             cmd.Parameters.AddWithValue("@Email", item.EmailKorisnika);
@@ -33,8 +33,9 @@ namespace DAL.Impl
             cmd.Parameters.AddWithValue("@Opis", item.OpisKorisnika ?? "");
             cmd.Parameters.AddWithValue("@Vestine", item.VestineKorisnika ?? "");
             cmd.Parameters.AddWithValue("@Datum", item.DatumRegistracije);
-            cmd.Parameters.AddWithValue("@RefreshToken", item.RefreshToken);
+            cmd.Parameters.AddWithValue("@RefreshToken", item.RefreshToken ?? "");
             cmd.Parameters.AddWithValue("@RefreshExpiry", item.RefreshTokenExpiry);
+            cmd.Parameters.AddWithValue("@Suspendovan", item.Suspendovan);
 
             return cmd.ExecuteNonQuery() > 0;
         }
@@ -177,7 +178,8 @@ namespace DAL.Impl
                 OpisKorisnika=@Opis,
                 VestineKorisnika=@Vestine,
                 RefreshToken=@RefreshToken,
-                RefreshTokenExpiry=@RefreshExpiry
+                RefreshTokenExpiry=@RefreshExpiry,
+                Suspendovan=@Suspendovan
               WHERE IdKorisnika=@Id";
 
             cmd.Parameters.AddWithValue("@Naziv", item.NazivKorisnika);
@@ -186,8 +188,9 @@ namespace DAL.Impl
             cmd.Parameters.AddWithValue("@Tip", item.TipKorisnika);
             cmd.Parameters.AddWithValue("@Opis", item.OpisKorisnika ?? "");
             cmd.Parameters.AddWithValue("@Vestine", item.VestineKorisnika ?? "");
-            cmd.Parameters.AddWithValue("@RefreshToken", item.RefreshToken);
+            cmd.Parameters.AddWithValue("@RefreshToken", item.RefreshToken ?? "");
             cmd.Parameters.AddWithValue("@RefreshExpiry", item.RefreshTokenExpiry);
+            cmd.Parameters.AddWithValue("@Suspendovan", item.Suspendovan);
             cmd.Parameters.AddWithValue("@Id", item.IdKorisnika);
 
             return cmd.ExecuteNonQuery() > 0;
@@ -206,7 +209,8 @@ namespace DAL.Impl
                 VestineKorisnika = reader.GetString(6),
                 DatumRegistracije = reader.GetDateTime(7),
                 RefreshToken = reader.GetString(8),
-                RefreshTokenExpiry = reader.GetDateTime(9)
+                RefreshTokenExpiry = reader.GetDateTime(9),
+                Suspendovan = reader.GetBoolean(10)
             };
         }
     }

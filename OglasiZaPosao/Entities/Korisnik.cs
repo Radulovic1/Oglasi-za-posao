@@ -20,5 +20,6 @@ namespace Entities
 
         public string? RefreshToken { get; set; }
         public DateTime RefreshTokenExpiry { get; set; }
+        public bool Suspendovan { get; set; }
     }
 }

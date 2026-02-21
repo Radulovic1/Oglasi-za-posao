@@ -3,9 +3,9 @@ using BusinessLayer.Impl;
 using DAL.Abstract;
 using DAL.Impl;
 using Entities.Configuration;
-using WebApp.Components;
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using WebApp.Auth;
+using WebApp.Components;
 
 namespace WebApp
 {
@@ -15,53 +15,56 @@ namespace WebApp
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
 
+            // Blazor auth (UI-side)
+            builder.Services.AddAuthorizationCore();
             builder.Services.AddCascadingAuthenticationState();
-            builder.Services.AddAuthorization();
-            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-                .AddCookie(options =>
-                {
-                    options.LoginPath = "/login";
-                });
-            builder.Services.AddScoped<WebApp.Auth.CustomAuthenticationStateProvider>();
-            builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<WebApp.Auth.CustomAuthenticationStateProvider>());
 
-            var jwt = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+            builder.Services.AddScoped<CustomAuthenticationStateProvider>();
+            builder.Services.AddScoped<AuthenticationStateProvider>(
+                sp => sp.GetRequiredService<CustomAuthenticationStateProvider>());
+
+            // JWT settings
+            var jwt = builder.Configuration
+                .GetSection("JwtSettings")
+                .Get<JwtSettings>()
+                ?? throw new Exception("JwtSettings missing in configuration");
 
             builder.Services.AddSingleton(jwt);
 
-
+            // Repos
             builder.Services.AddScoped<IKorisnikRepository, KorisnikRepository>();
             builder.Services.AddScoped<IKategorijaRepository, KategorijaRepository>();
             builder.Services.AddScoped<IOglasRepository, OglasRepository>();
             builder.Services.AddScoped<IPrijavaRepository, PrijavaRepository>();
 
+            // Services
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IJwtService, JwtService>();
-         //   builder.Services.AddScoped<IOrderBusiness, OrderBusiness>();
-         //   builder.Services.AddScoped<IProductBusiness, ProductBusiness>();
 
+            builder.Services.AddScoped<IKategorijaBusiness, KategorijaBusiness>();
+            builder.Services.AddScoped<IKorisnikBusiness, KorisnikBusiness>();
+            builder.Services.AddScoped<IOglasBusiness, OglasBusiness>();
+            builder.Services.AddScoped<IPrijavaBusiness, PrijavaBusiness>();
 
+            builder.Services.AddHttpContextAccessor();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
-
             app.UseStaticFiles();
             app.UseAntiforgery();
-            app.UseAuthentication();
-            app.UseAuthorization();
+
+            // NEMA app.UseAuthentication();
+            // NEMA app.UseAuthorization();
 
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();

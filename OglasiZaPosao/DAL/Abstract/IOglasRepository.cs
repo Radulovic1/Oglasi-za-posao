@@ -10,5 +10,6 @@ namespace DAL.Abstract
 {
     public interface IOglasRepository : IRepository<Oglas>
     {
+        int CloseAllByPoslodavacId(int idPoslodavca);
     }
 }

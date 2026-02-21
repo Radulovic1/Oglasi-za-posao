@@ -1,0 +1,266 @@
+﻿@page "/oglasi"
+
+@using Entities
+@using BusinessLayer.Abstract
+
+@inject IOglasBusiness oglasBus
+@inject IKorisnikBusiness korisnikBus
+@inject IPrijavaBusiness prijavaBus
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Oglasi</PageTitle>
+
+<h1>Oglasi</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(infoMessage))
+{
+    <div class="alert alert-info">@infoMessage</div>
+}
+
+<div class="text-muted mb-3">Total: @all.Count</div>
+
+<table class="table text-center align-middle">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Naziv pozicije</th>
+            <th>Opis posla</th>
+            <th>Datum objave</th>
+            <th>Datum isteka</th>
+            <th>Plata (RSD)</th>
+            <th>Status</th>
+            <th>Poslodavac</th>
+            <th>Akcije</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (all.Count == 0)
+        {
+            <tr>
+                <td colspan="9" class="text-muted">Nema oglasa.</td>
+            </tr>
+        }
+        else
+        {
+            @for (int i = 0; i < all.Count; i++)
+            {
+                var o = all[i];
+
+                <tr>
+                    <td>@(i + 1)</td>
+
+                    <td>
+                        <a class="fw-bold text-decoration-none" href="/oglas/@o.IdOglasa">
+                            @o.NazivPozicije
+                        </a>
+                    </td>
+
+                    <td style="max-width: 350px; text-align:left;">
+                        @o.OpisPosla
+                    </td>
+
+                    <td>@o.DatumObjaveOglasa.ToString("dd.MM.yyyy")</td>
+                    <td>@o.DatumIstekaOglasa.ToString("dd.MM.yyyy")</td>
+                    <td>@o.Plata.ToString("N2")</td>
+                    <td>@o.StatusOglasa</td>
+
+                    <td>
+                        @{
+                            var name = GetPoslodavacName(o.IdPoslodavca);
+                            var hasUser = poslodavacExists.ContainsKey(o.IdPoslodavca) && poslodavacExists[o.IdPoslodavca];
+
+                            if (o.IdPoslodavca > 0 && hasUser)
+                            {
+                                <a class="text-decoration-none" href="/korisnik/@o.IdPoslodavca">@name</a>
+                            }
+                            else
+                            {
+                                @name
+                            }
+                        }
+                    </td>
+
+                    <td style="min-width: 230px;">
+                        @if (IsOwnerPoslodavac(o))
+                        {
+                            <button class="btn btn-warning btn-sm me-2"
+                                    @onclick="() => Edit(o.IdOglasa)">
+                                Edit
+                            </button>
+                        }
+
+                        @if (CanDelete(o))
+                        {
+                            <button class="btn btn-danger btn-sm me-2"
+                                    @onclick="() => Delete(o.IdOglasa)">
+                                Delete
+                            </button>
+                        }
+
+                        @if (currentUserRole == "Kandidat")
+                        {
+                            <button class="btn btn-primary btn-sm"
+                                    disabled="@(!CanApply(o))"
+                                    @onclick="() => ApplyToOglas(o.IdOglasa)">
+                                Apply
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Oglas> all = new();
+
+    private string? errorMessage;
+    private string? infoMessage;
+
+    private int currentUserId;
+    private string currentUserRole = "";
+    private bool currentUserSuspended;
+
+    private Dictionary<int, string> poslodavacNames = new();
+    private Dictionary<int, bool> poslodavacExists = new();
+
+    private HashSet<int> appliedOglasIds = new();
+
+    protected override void OnInitialized()
+    {
+        LoadAll();
+    }
+
+    private void LoadAll()
+    {
+        var current = korisnikBus.GetCurrentUser();
+        if (current != null && current.IdKorisnika != 0)
+        {
+            currentUserId = current.IdKorisnika;
+            currentUserRole = current.TipKorisnika ?? "";
+            currentUserSuspended = current.Suspendovan;
+        }
+        else
+        {
+            currentUserId = 0;
+            currentUserRole = "";
+            currentUserSuspended = false;
+        }
+
+        all = oglasBus.GetAll();
+
+        poslodavacNames.Clear();
+        poslodavacExists.Clear();
+
+        foreach (var o in all)
+        {
+            if (o.IdPoslodavca <= 0)
+            {
+                poslodavacNames[o.IdPoslodavca] = "(nepoznat)";
+                poslodavacExists[o.IdPoslodavca] = false;
+                continue;
+            }
+
+            if (!poslodavacNames.ContainsKey(o.IdPoslodavca))
+            {
+                var p = korisnikBus.GetById(o.IdPoslodavca);
+                if (p != null && p.IdKorisnika != 0)
+                {
+                    poslodavacNames[o.IdPoslodavca] = p.NazivKorisnika ?? $"#{o.IdPoslodavca}";
+                    poslodavacExists[o.IdPoslodavca] = true;
+                }
+                else
+                {
+                    poslodavacNames[o.IdPoslodavca] = $"#{o.IdPoslodavca}";
+                    poslodavacExists[o.IdPoslodavca] = false;
+                }
+            }
+        }
+
+        appliedOglasIds.Clear();
+        if (currentUserRole == "Kandidat" && currentUserId > 0)
+        {
+            var moje = prijavaBus.GetForKandidat(currentUserId);
+            foreach (var p in moje)
+                appliedOglasIds.Add(p.IdOglasa);
+        }
+    }
+
+    private string GetPoslodavacName(int idPoslodavca)
+        => poslodavacNames.TryGetValue(idPoslodavca, out var name)
+            ? name
+            : (idPoslodavca > 0 ? $"#{idPoslodavca}" : "(nepoznat)");
+
+    private bool IsOwnerPoslodavac(Oglas o)
+        => currentUserRole == "Poslodavac" && currentUserId > 0 && o.IdPoslodavca == currentUserId;
+
+    private bool CanDelete(Oglas o)
+        => (currentUserRole == "Poslodavac" && currentUserId > 0 && o.IdPoslodavca == currentUserId)
+            || currentUserRole == "Admin";
+
+    private bool CanApply(Oglas o)
+    {
+        if (currentUserRole != "Kandidat") return false;
+        if (currentUserId <= 0) return false;
+        if (currentUserSuspended) return false;
+
+        if (!string.Equals(o.StatusOglasa, "Aktivan", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (o.DatumIstekaOglasa <= DateTime.Now)
+            return false;
+
+        if (appliedOglasIds.Contains(o.IdOglasa))
+            return false;
+
+        return true;
+    }
+
+    private void Edit(int id) => Navigation.NavigateTo($"/editoglas/{id}");
+
+    private async Task Delete(int id)
+    {
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati oglas?");
+        if (!confirm) return;
+
+        try
+        {
+            errorMessage = null;
+            oglasBus.DeleteOglas(id, currentUserId, currentUserRole);
+            LoadAll();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task ApplyToOglas(int oglasId)
+    {
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Prijaviti se na oglas?");
+        if (!confirm) return;
+
+        try
+        {
+            errorMessage = null;
+            infoMessage = null;
+
+            prijavaBus.Apply(oglasId, currentUserId, currentUserRole, currentUserSuspended);
+
+            appliedOglasIds.Add(oglasId);
+            infoMessage = "Uspešno ste se prijavili.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

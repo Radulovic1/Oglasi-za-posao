@@ -1,0 +1,350 @@
+﻿@page "/prijave"
+
+@using Entities
+@using BusinessLayer.Abstract
+
+@inject IPrijavaBusiness prijavaBus
+@inject IOglasBusiness oglasBus
+@inject IKorisnikBusiness korisnikBus
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Prijave</PageTitle>
+
+<h1>Prijave</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (current == null || current.IdKorisnika == 0)
+{
+    <div class="alert alert-warning">Niste ulogovani.</div>
+}
+else if (mode == "")
+{
+    <p>Loading...</p>
+}
+else
+{
+    @if (rows.Count == 0)
+    {
+        <div class="alert alert-info">Nema prijava.</div>
+    }
+    else
+    {
+        <table class="table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+
+                    @if (mode == "kandidat")
+                    {
+                        <th>Oglas</th>
+                        <th>Poslodavac</th>
+                        <th>Datum prijave</th>
+                        <th>Status</th>
+                        <th>Komentar</th>
+                        <th>Akcije</th>
+                    }
+                    else
+                    {
+                        <th>Kandidat</th>
+                        <th>Oglas</th>
+                        <th>Datum prijave</th>
+                        <th>Status</th>
+                        <th>Komentar</th>
+                        <th>Akcije</th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var r in rows)
+                {
+                    <tr>
+                        <td>@(rows.IndexOf(r) + 1)</td>
+
+                        @if (mode == "kandidat")
+                        {
+                            <td>
+                                <a class="fw-bold text-decoration-none" href="/oglas/@r.IdOglasa">
+                                    @r.NazivPozicije
+                                </a>
+                            </td>
+                            <td>@r.PoslodavacNaziv</td>
+                            <td>@r.DatumPrijave.ToString("dd.MM.yyyy")</td>
+                            <td>@r.StatusPrijave</td>
+                            <td style="max-width: 320px;">@r.Komentar</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm"
+                                        @onclick="() => Withdraw(r.IdPrijave)">
+                                    Obriši
+                                </button>
+                            </td>
+                        }
+                        else
+                        {
+                            <td>
+                                <a class="fw-bold text-decoration-none" href="/korisnik/@r.IdKandidata">
+                                    @r.KandidatNaziv
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="fw-bold text-decoration-none" href="/oglas/@r.IdOglasa">
+                                    @r.NazivPozicije
+                                </a>
+                            </td>
+
+                            <td>@r.DatumPrijave.ToString("dd.MM.yyyy")</td>
+
+                            <td style="min-width: 160px;">
+                                @if (mode == "poslodavac" && editingId == r.IdPrijave)
+                                {
+                                    <InputSelect class="form-control" @bind-Value="editStatus">
+                                        <option value="Na čekanju">Na čekanju</option>
+                                        <option value="Prihvaćen">Prihvaćen</option>
+                                        <option value="Odbijen">Odbijen</option>
+                                    </InputSelect>
+                                }
+                                else
+                                {
+                                    @r.StatusPrijave
+                                }
+                            </td>
+
+                            <td style="min-width: 260px;">
+                                @if (mode == "poslodavac" && editingId == r.IdPrijave)
+                                {
+                                    <InputTextArea class="form-control" @bind-Value="editKomentar" />
+                                }
+                                else
+                                {
+                                    <span>@r.Komentar</span>
+                                }
+                            </td>
+
+                            <td style="min-width: 220px;">
+                                @if (mode == "poslodavac")
+                                {
+                                    @if (editingId == r.IdPrijave)
+                                    {
+                                        <button class="btn btn-success btn-sm me-2"
+                                                @onclick="() => SaveEdit(r.IdPrijave)">
+                                            Save
+                                        </button>
+
+                                        <button class="btn btn-secondary btn-sm"
+                                                @onclick="CancelEdit">
+                                            Cancel
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-warning btn-sm me-2"
+                                                @onclick="() => StartEdit(r)">
+                                            Edit
+                                        </button>
+
+                                        <button class="btn btn-danger btn-sm"
+                                                @onclick="() => DeleteAsAdminOrPoslodavac(r.IdPrijave)">
+                                            Delete
+                                        </button>
+                                    }
+                                }
+                                else if (mode == "admin")
+                                {
+                                    <button class="btn btn-danger btn-sm"
+                                            @onclick="() => DeleteAsAdminOrPoslodavac(r.IdPrijave)">
+                                        Delete
+                                    </button>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private Korisnik? current;
+    private string mode = ""; // kandidat / poslodavac / admin / guest
+
+    private string? errorMessage;
+
+    private List<Row> rows = new();
+
+    private int? editingId = null;
+    private string editStatus = "Na čekanju";
+    private string editKomentar = "";
+
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+
+    private void Load()
+    {
+        errorMessage = null;
+        rows.Clear();
+
+        current = korisnikBus.GetCurrentUser();
+        if (current == null || current.IdKorisnika == 0)
+        {
+            mode = "guest";
+            return;
+        }
+
+        var role = current.TipKorisnika ?? "";
+
+        if (role == "Kandidat") mode = "kandidat";
+        else if (role == "Poslodavac") mode = "poslodavac";
+        else if (role == "Admin") mode = "admin";
+        else mode = "guest";
+
+        List<Prijava> prijave;
+
+        if (mode == "kandidat")
+            prijave = prijavaBus.GetForKandidat(current.IdKorisnika);
+        else if (mode == "poslodavac")
+            prijave = prijavaBus.GetForPoslodavac(current.IdKorisnika);
+        else if (mode == "admin")
+            prijave = prijavaBus.GetAll();
+        else
+            prijave = new List<Prijava>();
+
+        foreach (var p in prijave)
+        {
+            var oglas = oglasBus.GetById(p.IdOglasa);
+
+            var nazivPozicije = (oglas != null && oglas.IdOglasa != 0)
+                ? (oglas.NazivPozicije ?? $"Oglas #{p.IdOglasa}")
+                : $"Oglas #{p.IdOglasa}";
+
+            string poslodavacNaziv = "(obrisan)";
+            if (oglas != null && oglas.IdOglasa != 0 && oglas.IdPoslodavca > 0)
+            {
+                var poslodavac = korisnikBus.GetById(oglas.IdPoslodavca);
+                if (poslodavac != null && poslodavac.IdKorisnika != 0)
+                    poslodavacNaziv = poslodavac.NazivKorisnika ?? $"#{oglas.IdPoslodavca}";
+                else
+                    poslodavacNaziv = $"#{oglas.IdPoslodavca}";
+            }
+
+            string kandidatNaziv = $"#{p.IdKandidata}";
+            var kandidat = korisnikBus.GetById(p.IdKandidata);
+            if (kandidat != null && kandidat.IdKorisnika != 0)
+                kandidatNaziv = kandidat.NazivKorisnika ?? kandidatNaziv;
+
+            rows.Add(new Row
+            {
+                IdPrijave = p.IdPrijave,
+                IdOglasa = p.IdOglasa,
+                IdKandidata = p.IdKandidata,
+                NazivPozicije = nazivPozicije,
+                DatumPrijave = p.DatumPrijave,
+                StatusPrijave = p.StatusPrijave ?? "",
+                Komentar = p.KomentarNaPrijavi ?? "",
+                PoslodavacNaziv = poslodavacNaziv,
+                KandidatNaziv = kandidatNaziv
+            });
+        }
+
+        editingId = null;
+        editStatus = "Na čekanju";
+        editKomentar = "";
+    }
+
+    private async Task Withdraw(int prijavaId)
+    {
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati (povući) prijavu?");
+        if (!confirm) return;
+
+        try
+        {
+            errorMessage = null;
+            prijavaBus.Withdraw(prijavaId, current!.IdKorisnika, current!.TipKorisnika ?? "");
+            Load();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void StartEdit(Row r)
+    {
+        if (mode != "poslodavac") return;
+
+        editingId = r.IdPrijave;
+        editStatus = r.StatusPrijave;
+        editKomentar = r.Komentar;
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        editStatus = "Na čekanju";
+        editKomentar = "";
+    }
+
+    private void SaveEdit(int prijavaId)
+    {
+        try
+        {
+            errorMessage = null;
+
+            prijavaBus.UpdateStatus(
+                prijavaId,
+                editStatus,
+                editKomentar,
+                current!.IdKorisnika,
+                current!.TipKorisnika ?? "");
+
+            Load();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task DeleteAsAdminOrPoslodavac(int prijavaId)
+    {
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati prijavu?");
+        if (!confirm) return;
+
+        try
+        {
+            errorMessage = null;
+
+            // Withdraw treba da dozvoli adminu; poslodavcu zavisi od tvog business pravila.
+            prijavaBus.Withdraw(prijavaId, current!.IdKorisnika, current!.TipKorisnika ?? "");
+
+            Load();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private class Row
+    {
+        public int IdPrijave { get; set; }
+        public int IdOglasa { get; set; }
+        public int IdKandidata { get; set; }
+
+        public string NazivPozicije { get; set; } = "";
+        public string PoslodavacNaziv { get; set; } = "";
+        public string KandidatNaziv { get; set; } = "";
+
+        public DateTime DatumPrijave { get; set; }
+        public string StatusPrijave { get; set; } = "";
+        public string Komentar { get; set; } = "";
+    }
+}
