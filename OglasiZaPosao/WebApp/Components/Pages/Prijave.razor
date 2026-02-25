@@ -11,24 +11,66 @@
 
 <PageTitle>Prijave</PageTitle>
 
+@* Naslov stranice *@
 <h1>Prijave</h1>
 
+@* Prikaz greske (ako postoji) *@
 @if (!string.IsNullOrEmpty(errorMessage))
 {
     <div class="alert alert-danger">@errorMessage</div>
 }
 
+@* Provera da li je korisnik ulogovan *@
 @if (current == null || current.IdKorisnika == 0)
 {
     <div class="alert alert-warning">Niste ulogovani.</div>
 }
 else if (mode == "")
 {
-    <p>Loading...</p>
+    <p>Ucitavanje...</p>
 }
 else
 {
-    @if (rows.Count == 0)
+    @* Ako je poslodavac suspendovan, ne sme da menja/obrise prijave *@
+    @if (mode == "poslodavac" && current.Suspendovan)
+    {
+        <div class="alert alert-warning">
+            Nalog je suspendovan. Ne mozete menjati ili brisati prijave na svoje oglase.
+        </div>
+    }
+
+    @* Filteri i paginacija *@
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label">Pretraga</label>
+            <input class="form-control"
+                   placeholder="Kandidat / oglas / komentar..."
+                   @bind="SearchText"
+                   @bind:event="oninput" />
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" @bind="FilterStatus">
+                <option value="">Svi</option>
+                <option value="Na čekanju">Na cekanju</option>
+                <option value="Prihvaćen">Prihvacen</option>
+                <option value="Odbijen">Odbijen</option>
+            </select>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label">Broj po strani</label>
+            <select class="form-select" @bind="PageSize">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="25">25</option>
+            </select>
+        </div>
+    </div>
+
+    @* Tabela prijava *@
+    @if (allRows.Count == 0)
     {
         <div class="alert alert-info">Nema prijava.</div>
     }
@@ -37,160 +79,273 @@ else
         <table class="table text-center align-middle">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th style="width:80px;">#</th>
 
                     @if (mode == "kandidat")
                     {
-                        <th>Oglas</th>
-                        <th>Poslodavac</th>
-                        <th>Datum prijave</th>
-                        <th>Status</th>
+                        <th style="cursor:pointer" @onclick='() => SetSort("NazivPozicije")'>
+                            Oglas @SortIcon("NazivPozicije")
+                        </th>
+
+                        <th style="cursor:pointer" @onclick='() => SetSort("PoslodavacNaziv")'>
+                            Poslodavac @SortIcon("PoslodavacNaziv")
+                        </th>
+
+                        <th style="cursor:pointer" @onclick='() => SetSort("DatumPrijave")'>
+                            Datum prijave @SortIcon("DatumPrijave")
+                        </th>
+
+                        <th style="cursor:pointer" @onclick='() => SetSort("StatusPrijave")'>
+                            Status @SortIcon("StatusPrijave")
+                        </th>
+
                         <th>Komentar</th>
-                        <th>Akcije</th>
+                        <th style="width:160px;">Akcije</th>
                     }
                     else
                     {
-                        <th>Kandidat</th>
-                        <th>Oglas</th>
-                        <th>Datum prijave</th>
-                        <th>Status</th>
+                        <th style="cursor:pointer" @onclick='() => SetSort("KandidatNaziv")'>
+                            Kandidat @SortIcon("KandidatNaziv")
+                        </th>
+
+                        <th style="cursor:pointer" @onclick='() => SetSort("NazivPozicije")'>
+                            Oglas @SortIcon("NazivPozicije")
+                        </th>
+
+                        <th style="cursor:pointer" @onclick='() => SetSort("DatumPrijave")'>
+                            Datum prijave @SortIcon("DatumPrijave")
+                        </th>
+
+                        <th style="cursor:pointer" @onclick='() => SetSort("StatusPrijave")'>
+                            Status @SortIcon("StatusPrijave")
+                        </th>
+
                         <th>Komentar</th>
-                        <th>Akcije</th>
+                        <th style="width:220px;">Akcije</th>
                     }
                 </tr>
             </thead>
 
             <tbody>
-                @foreach (var r in rows)
+                @if (paged.Count == 0)
                 {
-                    <tr>
-                        <td>@(rows.IndexOf(r) + 1)</td>
+                    <tr><td colspan="6" class="text-muted">Nema rezultata.</td></tr>
+                }
+                else
+                {
+                    @for (int i = 0; i < paged.Count; i++)
+                    {
+                        var r = paged[i];
+                        var index = (page - 1) * PageSize + i + 1;
 
-                        @if (mode == "kandidat")
-                        {
-                            <td>
-                                <a class="fw-bold text-decoration-none" href="/oglas/@r.IdOglasa">
-                                    @r.NazivPozicije
-                                </a>
-                            </td>
-                            <td>@r.PoslodavacNaziv</td>
-                            <td>@r.DatumPrijave.ToString("dd.MM.yyyy")</td>
-                            <td>@r.StatusPrijave</td>
-                            <td style="max-width: 320px;">@r.Komentar</td>
-                            <td>
-                                <button class="btn btn-danger btn-sm"
-                                        @onclick="() => Withdraw(r.IdPrijave)">
-                                    Obriši
-                                </button>
-                            </td>
-                        }
-                        else
-                        {
-                            <td>
-                                <a class="fw-bold text-decoration-none" href="/korisnik/@r.IdKandidata">
-                                    @r.KandidatNaziv
-                                </a>
-                            </td>
+                        <tr>
+                            <td>@index</td>
 
-                            <td>
-                                <a class="fw-bold text-decoration-none" href="/oglas/@r.IdOglasa">
-                                    @r.NazivPozicije
-                                </a>
-                            </td>
+                            @if (mode == "kandidat")
+                            {
+                                <td>
+                                    <a class="fw-bold text-decoration-none" href="/oglas/@r.IdOglasa">
+                                        @r.NazivPozicije
+                                    </a>
+                                </td>
+                                <td>@r.PoslodavacNaziv</td>
+                                <td>@r.DatumPrijave.ToString("dd.MM.yyyy")</td>
 
-                            <td>@r.DatumPrijave.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    <span class="badge @StatusBadgeClass(r.StatusPrijave)">
+                                        @SrbText(r.StatusPrijave)
+                                    </span>
+                                </td>
 
-                            <td style="min-width: 160px;">
-                                @if (mode == "poslodavac" && editingId == r.IdPrijave)
-                                {
-                                    <InputSelect class="form-control" @bind-Value="editStatus">
-                                        <option value="Na čekanju">Na čekanju</option>
-                                        <option value="Prihvaćen">Prihvaćen</option>
-                                        <option value="Odbijen">Odbijen</option>
-                                    </InputSelect>
-                                }
-                                else
-                                {
-                                    @r.StatusPrijave
-                                }
-                            </td>
+                                <td style="max-width: 320px;">@r.Komentar</td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm"
+                                            @onclick="() => Withdraw(r.IdPrijave)">
+                                        Obrisi
+                                    </button>
+                                </td>
+                            }
+                            else
+                            {
+                                <td>
+                                    <a class="fw-bold text-decoration-none" href="/korisnik/@r.IdKandidata">
+                                        @r.KandidatNaziv
+                                    </a>
+                                </td>
 
-                            <td style="min-width: 260px;">
-                                @if (mode == "poslodavac" && editingId == r.IdPrijave)
-                                {
-                                    <InputTextArea class="form-control" @bind-Value="editKomentar" />
-                                }
-                                else
-                                {
-                                    <span>@r.Komentar</span>
-                                }
-                            </td>
+                                <td>
+                                    <a class="fw-bold text-decoration-none" href="/oglas/@r.IdOglasa">
+                                        @r.NazivPozicije
+                                    </a>
+                                </td>
 
-                            <td style="min-width: 220px;">
-                                @if (mode == "poslodavac")
-                                {
-                                    @if (editingId == r.IdPrijave)
+                                <td>@r.DatumPrijave.ToString("dd.MM.yyyy")</td>
+
+                                <td style="min-width: 160px;">
+                                    @if (poslodavacCanManage && editingId == r.IdPrijave)
                                     {
-                                        <button class="btn btn-success btn-sm me-2"
-                                                @onclick="() => SaveEdit(r.IdPrijave)">
-                                            Save
-                                        </button>
-
-                                        <button class="btn btn-secondary btn-sm"
-                                                @onclick="CancelEdit">
-                                            Cancel
-                                        </button>
+                                        <InputSelect class="form-select" @bind-Value="editStatus">
+                                            <option value="Na čekanju">Na cekanju</option>
+                                            <option value="Prihvaćen">Prihvacen</option>
+                                            <option value="Odbijen">Odbijen</option>
+                                        </InputSelect>
                                     }
                                     else
                                     {
-                                        <button class="btn btn-warning btn-sm me-2"
-                                                @onclick="() => StartEdit(r)">
-                                            Edit
-                                        </button>
+                                        <span class="badge @StatusBadgeClass(r.StatusPrijave)">
+                                            @SrbText(r.StatusPrijave)
+                                        </span>
+                                    }
+                                </td>
 
+                                <td style="min-width: 260px;">
+                                    @if (poslodavacCanManage && editingId == r.IdPrijave)
+                                    {
+                                        <InputTextArea class="form-control" @bind-Value="editKomentar" />
+                                    }
+                                    else
+                                    {
+                                        <span>@r.Komentar</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (mode == "poslodavac")
+                                    {
+                                        @* Suspendovan poslodavac: nema edit/delete *@
+                                        @if (poslodavacCanManage)
+                                        {
+                                            @if (editingId == r.IdPrijave)
+                                            {
+                                                <button class="btn btn-success btn-sm me-2"
+                                                        @onclick="() => SaveEdit(r.IdPrijave)">
+                                                    Sacuvaj
+                                                </button>
+
+                                                <button class="btn btn-secondary btn-sm"
+                                                        @onclick="CancelEdit">
+                                                    Odustani
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-warning btn-sm me-2"
+                                                        @onclick="() => StartEdit(r)">
+                                                    Izmeni
+                                                </button>
+
+                                                <button class="btn btn-danger btn-sm"
+                                                        @onclick="() => DeleteAsAdminOrPoslodavac(r.IdPrijave)">
+                                                    Obrisi
+                                                </button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    }
+                                    else if (mode == "admin")
+                                    {
                                         <button class="btn btn-danger btn-sm"
                                                 @onclick="() => DeleteAsAdminOrPoslodavac(r.IdPrijave)">
-                                            Delete
+                                            Obrisi
                                         </button>
                                     }
-                                }
-                                else if (mode == "admin")
-                                {
-                                    <button class="btn btn-danger btn-sm"
-                                            @onclick="() => DeleteAsAdminOrPoslodavac(r.IdPrijave)">
-                                        Delete
-                                    </button>
-                                }
-                            </td>
-                        }
-                    </tr>
+                                </td>
+                            }
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
+
+        @* Navigacija kroz strane *@
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="text-muted">Ukupno: @filteredCount</div>
+
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm"
+                        disabled="@(page <= 1)"
+                        @onclick="PrevPage">
+                    Prethodna
+                </button>
+
+                <span class="text-muted">Strana @(page) / @totalPages</span>
+
+                <button class="btn btn-outline-secondary btn-sm"
+                        disabled="@(page >= totalPages)"
+                        @onclick="NextPage">
+                    Sledeca
+                </button>
+            </div>
+        </div>
     }
 }
 
 @code {
+    // Ulogovani korisnik i nacin prikaza (kandidat / poslodavac / admin / guest)
     private Korisnik? current;
-    private string mode = ""; // kandidat / poslodavac / admin / guest
+    private string mode = "";
 
+    // ✅ Poslodavac moze da upravlja prijavama samo ako NIJE suspendovan
+    private bool poslodavacCanManage => mode == "poslodavac"
+        && current != null
+        && current.IdKorisnika != 0
+        && !current.Suspendovan;
+
+    // Poruka o gresci za UI
     private string? errorMessage;
 
-    private List<Row> rows = new();
+    // Sirova lista prijava + lista za trenutnu stranu
+    private List<Row> allRows = new();
+    private List<Row> paged = new();
 
+    // Paginacija, sortiranje i filtriranje
+    private int page = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+    private int filteredCount = 0;
+
+    private string sortCol = "DatumPrijave";
+    private bool sortAsc = false;
+
+    private string _searchText = "";
+    private string SearchText
+    {
+        get => _searchText;
+        set { _searchText = value ?? ""; page = 1; CancelEdit(); Apply(); }
+    }
+
+    private string _filterStatus = "";
+    private string FilterStatus
+    {
+        get => _filterStatus;
+        set { _filterStatus = value ?? ""; page = 1; CancelEdit(); Apply(); }
+    }
+
+    private int PageSize
+    {
+        get => pageSize;
+        set { pageSize = value; page = 1; CancelEdit(); Apply(); }
+    }
+
+    // Stanje za izmenu (samo poslodavac)
     private int? editingId = null;
     private string editStatus = "Na čekanju";
     private string editKomentar = "";
 
+    // Inicijalno ucitavanje podataka
     protected override void OnInitialized()
     {
         Load();
     }
 
+    // Ucitava prijave i priprema redove za prikaz
     private void Load()
     {
         errorMessage = null;
-        rows.Clear();
+        allRows.Clear();
 
         current = korisnikBus.GetCurrentUser();
         if (current == null || current.IdKorisnika == 0)
@@ -200,22 +355,16 @@ else
         }
 
         var role = current.TipKorisnika ?? "";
-
         if (role == "Kandidat") mode = "kandidat";
         else if (role == "Poslodavac") mode = "poslodavac";
         else if (role == "Admin") mode = "admin";
         else mode = "guest";
 
-        List<Prijava> prijave;
-
-        if (mode == "kandidat")
-            prijave = prijavaBus.GetForKandidat(current.IdKorisnika);
-        else if (mode == "poslodavac")
-            prijave = prijavaBus.GetForPoslodavac(current.IdKorisnika);
-        else if (mode == "admin")
-            prijave = prijavaBus.GetAll();
-        else
-            prijave = new List<Prijava>();
+        List<Prijava> prijave =
+            mode == "kandidat" ? prijavaBus.GetForKandidat(current.IdKorisnika) :
+            mode == "poslodavac" ? prijavaBus.GetForPoslodavac(current.IdKorisnika) :
+            mode == "admin" ? prijavaBus.GetAll() :
+            new List<Prijava>();
 
         foreach (var p in prijave)
         {
@@ -240,7 +389,7 @@ else
             if (kandidat != null && kandidat.IdKorisnika != 0)
                 kandidatNaziv = kandidat.NazivKorisnika ?? kandidatNaziv;
 
-            rows.Add(new Row
+            allRows.Add(new Row
             {
                 IdPrijave = p.IdPrijave,
                 IdOglasa = p.IdOglasa,
@@ -254,14 +403,73 @@ else
             });
         }
 
-        editingId = null;
-        editStatus = "Na čekanju";
-        editKomentar = "";
+        // Ako poslodavac ne sme da menja (suspendovan), ne ulazimo u edit state
+        if (!poslodavacCanManage)
+            CancelEdit();
+
+        page = 1;
+        Apply();
     }
+
+    private void Apply()
+    {
+        IEnumerable<Row> q = allRows;
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
+        {
+            var s = SearchText.Trim().ToLowerInvariant();
+            q = q.Where(x =>
+                (x.NazivPozicije ?? "").ToLowerInvariant().Contains(s) ||
+                (x.PoslodavacNaziv ?? "").ToLowerInvariant().Contains(s) ||
+                (x.KandidatNaziv ?? "").ToLowerInvariant().Contains(s) ||
+                (x.StatusPrijave ?? "").ToLowerInvariant().Contains(s) ||
+                (x.Komentar ?? "").ToLowerInvariant().Contains(s));
+        }
+
+        if (!string.IsNullOrWhiteSpace(FilterStatus))
+            q = q.Where(x => (x.StatusPrijave ?? "") == FilterStatus);
+
+        q = (sortCol, sortAsc) switch
+        {
+            ("NazivPozicije", true) => q.OrderBy(x => x.NazivPozicije),
+            ("NazivPozicije", false) => q.OrderByDescending(x => x.NazivPozicije),
+
+            ("KandidatNaziv", true) => q.OrderBy(x => x.KandidatNaziv),
+            ("KandidatNaziv", false) => q.OrderByDescending(x => x.KandidatNaziv),
+
+            ("PoslodavacNaziv", true) => q.OrderBy(x => x.PoslodavacNaziv),
+            ("PoslodavacNaziv", false) => q.OrderByDescending(x => x.PoslodavacNaziv),
+
+            ("StatusPrijave", true) => q.OrderBy(x => x.StatusPrijave),
+            ("StatusPrijave", false) => q.OrderByDescending(x => x.StatusPrijave),
+
+            ("DatumPrijave", true) => q.OrderBy(x => x.DatumPrijave),
+            _ => q.OrderByDescending(x => x.DatumPrijave),
+        };
+
+        filteredCount = q.Count();
+
+        totalPages = Math.Max(1, (int)Math.Ceiling(filteredCount / (double)PageSize));
+        if (page > totalPages) page = totalPages;
+
+        paged = q.Skip((page - 1) * PageSize).Take(PageSize).ToList();
+    }
+
+    private void SetSort(string col)
+    {
+        if (sortCol == col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = true; }
+        Apply();
+    }
+
+    private string SortIcon(string col) => sortCol == col ? (sortAsc ? "▲" : "▼") : "";
+
+    private void PrevPage() { if (page > 1) { page--; Apply(); } }
+    private void NextPage() { if (page < totalPages) { page++; Apply(); } }
 
     private async Task Withdraw(int prijavaId)
     {
-        var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati (povući) prijavu?");
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati (povuci) prijavu?");
         if (!confirm) return;
 
         try
@@ -280,6 +488,13 @@ else
     {
         if (mode != "poslodavac") return;
 
+        // Suspendovan poslodavac ne ulazi u edit mode
+        if (!poslodavacCanManage)
+        {
+            errorMessage = "Suspendovan poslodavac ne moze menjati prijave.";
+            return;
+        }
+
         editingId = r.IdPrijave;
         editStatus = r.StatusPrijave;
         editKomentar = r.Komentar;
@@ -294,6 +509,13 @@ else
 
     private void SaveEdit(int prijavaId)
     {
+        // Suspendovan poslodavac ne moze da sacuva izmenu
+        if (mode == "poslodavac" && !poslodavacCanManage)
+        {
+            errorMessage = "Suspendovan poslodavac ne moze menjati prijave.";
+            return;
+        }
+
         try
         {
             errorMessage = null;
@@ -305,6 +527,10 @@ else
                 current!.IdKorisnika,
                 current!.TipKorisnika ?? "");
 
+            //izlaz iz edit moda odmah posle cuvanja (kao na Kategorije stranici)
+            CancelEdit();
+
+            // osvezi listu da se vidi novi status/komentar
             Load();
         }
         catch (Exception ex)
@@ -315,22 +541,47 @@ else
 
     private async Task DeleteAsAdminOrPoslodavac(int prijavaId)
     {
+        // Suspendovan poslodavac ne moze brisati
+        if (mode == "poslodavac" && !poslodavacCanManage)
+        {
+            errorMessage = "Suspendovan poslodavac ne moze brisati prijave.";
+            return;
+        }
+
         var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati prijavu?");
         if (!confirm) return;
 
         try
         {
             errorMessage = null;
-
-            // Withdraw treba da dozvoli adminu; poslodavcu zavisi od tvog business pravila.
             prijavaBus.Withdraw(prijavaId, current!.IdKorisnika, current!.TipKorisnika ?? "");
-
             Load();
         }
         catch (Exception ex)
         {
             errorMessage = ex.Message;
         }
+    }
+
+    private string StatusBadgeClass(string? status) => status switch
+    {
+        "Na čekanju" => "bg-warning text-dark",
+        "Prihvaćen" => "bg-success",
+        "Odbijen" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private static string SrbText(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+
+        return text
+            .Replace("Dž", "Dz").Replace("dž", "dz")
+            .Replace("Đ", "Dj").Replace("đ", "dj")
+            .Replace("Č", "C").Replace("č", "c")
+            .Replace("Ć", "C").Replace("ć", "c")
+            .Replace("Ž", "Z").Replace("ž", "z")
+            .Replace("Š", "S").Replace("š", "s");
     }
 
     private class Row

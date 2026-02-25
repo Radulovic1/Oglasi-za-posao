@@ -7,11 +7,12 @@
 @inject IKorisnikBusiness korisnikBus
 @inject NavigationManager Navigation
 
-<h3>Edit profil</h3>
+<h3>Izmena profila</h3>
 
+@* Ucitavanje / greska / forma *@
 @if (isLoading)
 {
-    <p>Loading...</p>
+    <p>Ucitavanje...</p>
 }
 else if (errorMessage != null)
 {
@@ -19,6 +20,7 @@ else if (errorMessage != null)
 }
 else
 {
+    @* Forma za izmenu profila *@
     <EditForm Model="model" OnValidSubmit="Save">
         <DataAnnotationsValidator />
         <ValidationSummary />
@@ -38,14 +40,14 @@ else
         </div>
 
         <div class="mb-3">
-            <label>Novi password</label>
+            <label>Nova lozinka</label>
             <InputText type="password"
                        class="form-control"
                        @bind-Value="newPassword" />
         </div>
 
         <div class="mb-3">
-            <label>Potvrdi password</label>
+            <label>Potvrdi lozinku</label>
             <InputText type="password"
                        class="form-control"
                        @bind-Value="confirmPassword" />
@@ -58,41 +60,45 @@ else
         </div>
 
         <div class="mb-3">
-            <label>Veštine</label>
+            <label>Vestine</label>
             <InputTextArea class="form-control"
                            @bind-Value="model.VestineKorisnika" />
         </div>
 
+        @* Poruka o gresci pri cuvanju *@
         @if (saveError != null)
         {
             <div class="alert alert-danger">@saveError</div>
         }
 
-        <button class="btn btn-success">Save</button>
+        <button class="btn btn-success">Sacuvaj</button>
 
         <button type="button"
                 class="btn btn-secondary ms-2"
                 @onclick="Cancel">
-            Cancel
+            Otkazi
         </button>
     </EditForm>
 }
 
 @code {
-
+    // ID korisnika iz rute
     [Parameter]
     public int id { get; set; }
 
+    // Stanje ucitavanja i poruke
     private bool isLoading = true;
-
     private string? errorMessage;
     private string? saveError;
 
+    // Polja za promenu lozinke
     private string? newPassword;
     private string? confirmPassword;
 
+    // Model forme
     private EditModel model = new();
 
+    // Ucitavanje postojecih podataka korisnika
     protected override void OnInitialized()
     {
         try
@@ -101,7 +107,7 @@ else
 
             if (korisnik == null || korisnik.IdKorisnika == 0)
             {
-                errorMessage = "Korisnik nije pronađen.";
+                errorMessage = "Korisnik nije pronadjen.";
                 return;
             }
 
@@ -115,7 +121,7 @@ else
         }
         catch
         {
-            errorMessage = "Greška pri učitavanju korisnika.";
+            errorMessage = "Greska pri ucitavanju korisnika.";
         }
         finally
         {
@@ -123,22 +129,22 @@ else
         }
     }
 
+    // Cuvanje izmena profila (uz opcionalnu promenu lozinke)
     private void Save()
     {
         saveError = null;
 
-        // Password validation (UI layer)
         if (!string.IsNullOrWhiteSpace(newPassword))
         {
             if (newPassword.Length < 6)
             {
-                saveError = "Password mora imati najmanje 6 karaktera.";
+                saveError = "Lozinka mora imati najmanje 6 karaktera.";
                 return;
             }
 
             if (newPassword != confirmPassword)
             {
-                saveError = "Passwordi se ne poklapaju.";
+                saveError = "Lozinke se ne poklapaju.";
                 return;
             }
         }
@@ -168,11 +174,13 @@ else
         }
     }
 
+    // Povratak na profil bez cuvanja
     private void Cancel()
     {
         Navigation.NavigateTo($"/korisnik/{id}");
     }
 
+    // Model za validaciju forme
     public class EditModel
     {
         [Required(ErrorMessage = "Naziv korisnika je obavezan")]

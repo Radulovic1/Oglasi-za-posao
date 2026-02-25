@@ -11,11 +11,20 @@
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthStateProvider
 
-<div class="d-flex justify-content-center align-items-center vh-100" style="background-color: #f0f2f5;">
+@* UI: kartica za prijavu *@
+<div class="d-flex justify-content-center align-items-center vh-100"
+     style="background: linear-gradient(rgba(240,242,245,0.85), rgba(240,242,245,0.85)),
+                    url('https://i.pinimg.com/736x/05/a5/9a/05a59a437e08b402db114f1773e96aff.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;">
     <div class="card shadow-lg border-0 rounded-4" style="width: 400px;">
         <div class="card-body p-5">
-            <h2 class="text-center mb-4 fw-bold text-primary">Login</h2>
 
+            @* UI: naslov strane *@
+            <h2 class="text-center mb-4 fw-bold" style="color:limegreen;">Login</h2>
+
+            @* UI: prikaz greske *@
             @if (!string.IsNullOrEmpty(errorMessage))
             {
                 <div class="alert alert-danger" role="alert">
@@ -23,36 +32,41 @@
                 </div>
             }
 
+            @* UI: forma za unos korisnickog imena i lozinke *@
             <EditForm Model="@item" OnValidSubmit="HandleLogin">
                 <DataAnnotationsValidator />
 
+                @* UI: polje korisnicko ime *@
                 <div class="mb-3">
-                    <label class="form-label text-muted">Username</label>
+                    <label class="form-label text-muted">Korisnicko ime</label>
                     <InputText @bind-Value="item.Username"
                                class="form-control form-control-lg bg-light border-0"
-                               placeholder="Enter your username" />
+                               placeholder="Unesite korisnicko ime" />
                     <ValidationMessage For="@(() => item.Username)" />
                 </div>
 
+                @* UI: polje lozinka *@
                 <div class="mb-4">
-                    <label class="form-label text-muted">Password</label>
+                    <label class="form-label text-muted">Lozinka</label>
                     <InputText @bind-Value="item.Password"
                                type="password"
                                class="form-control form-control-lg bg-light border-0"
-                               placeholder="Enter your password" />
+                               placeholder="Unesite lozinku" />
                     <ValidationMessage For="@(() => item.Password)" />
                 </div>
 
+                @* UI: dugme za prijavu *@
                 <button type="submit"
                         class="btn btn-primary w-100 btn-lg rounded-pill fw-bold shadow-sm">
-                    Login
+                    Prijavi se
                 </button>
             </EditForm>
 
+            @* UI: link ka registraciji *@
             <div class="text-center mt-4">
-                <span class="text-muted">Don't have an account? </span>
+                <span class="text-muted">Nemate nalog? </span>
                 <a href="register" class="text-decoration-none fw-bold">
-                    Register here
+                    Registrujte se ovde
                 </a>
             </div>
         </div>
@@ -61,10 +75,13 @@
 
 @code {
 
+    @* Model: podaci za login *@
     public LoginRequest item { get; set; } = new();
 
+    @* Stanje: poruka o gresci *@
     private string? errorMessage;
 
+    @* Akcija: pokusaj prijave i cuvanje tokena *@
     private async Task HandleLogin()
     {
         errorMessage = null;
@@ -80,7 +97,7 @@
         }
         else
         {
-            errorMessage = "Invalid username or password.";
+            errorMessage = "Neispravno korisnicko ime ili lozinka.";
         }
     }
 }
