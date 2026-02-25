@@ -1,5 +1,4 @@
 ﻿@page "/addoglas"
-@rendermode InteractiveServer
 
 @using Entities
 @using BusinessLayer.Abstract
@@ -9,12 +8,11 @@
 @inject IKorisnikBusiness korisnikBus
 @inject NavigationManager Navigation
 
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
-
 <PageTitle>Novi oglas</PageTitle>
 
 <h1>Novi oglas</h1>
 
+@* Poruke o gresci / info *@
 @if (!string.IsNullOrEmpty(errorMessage))
 {
     <div class="alert alert-danger">@errorMessage</div>
@@ -25,6 +23,7 @@
     <div class="alert alert-warning">@infoMessage</div>
 }
 
+@* Forma za kreiranje oglasa *@
 <EditForm Model="oglas" OnValidSubmit="Save">
 
     <div class="mb-3">
@@ -74,24 +73,28 @@
     <button type="button"
             class="btn btn-secondary ms-2"
             @onclick="Cancel">
-        Cancel
+        Otkazi
     </button>
 
 </EditForm>
 
 @code {
-
+    // Model oglasa i lista kategorija
     private Oglas oglas = new();
     private List<Kategorija> kategorije = new();
 
+    // Poruke za prikaz korisniku
     private string? errorMessage;
     private string? infoMessage;
 
+    // Provera da li korisnik sme da kreira oglas
     private bool canCreate = false;
 
+    // Podaci o trenutnom korisniku
     private int currentUserId;
     private string currentUserRole = "";
 
+    // Ucitavanje kategorija i provera prava pristupa
     protected override void OnInitialized()
     {
         kategorije = kategorijaBus.GetKategorije();
@@ -115,7 +118,7 @@
         }
         else if (currentUserRole != "Poslodavac")
         {
-            infoMessage = "Samo poslodavac može kreirati oglas.";
+            infoMessage = "Samo poslodavac moze kreirati oglas.";
             canCreate = false;
         }
         else
@@ -127,6 +130,7 @@
         oglas.IdKategorijaPosla = 0;
     }
 
+    // Kreiranje oglasa (validacija + poziv business sloja)
     private void Save()
     {
         errorMessage = null;
@@ -154,6 +158,7 @@
         }
     }
 
+    // Odustajanje i povratak na pocetnu
     private void Cancel()
     {
         Navigation.NavigateTo("/");

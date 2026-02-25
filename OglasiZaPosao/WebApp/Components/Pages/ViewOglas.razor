@@ -1,5 +1,4 @@
 ﻿@page "/oglas/{id:int}"
-@rendermode InteractiveServer
 
 @using Entities
 @using BusinessLayer.Abstract
@@ -10,12 +9,12 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
-
 <PageTitle>Oglas</PageTitle>
 
+@* Prikaz detalja jednog oglasa *@
 <h1>Detalji oglasa</h1>
 
+@* Prikaz greske i informativne poruke *@
 @if (!string.IsNullOrEmpty(errorMessage))
 {
     <div class="alert alert-danger">@errorMessage</div>
@@ -26,9 +25,10 @@
     <div class="alert alert-info">@infoMessage</div>
 }
 
+@* Ucitavanje oglasa *@
 @if (oglas == null)
 {
-    <p>Loading...</p>
+    <p>Ucitavanje...</p>
 }
 else
 {
@@ -83,43 +83,41 @@ else
         </div>
 
         <div class="mt-3">
-            @* Owner poslodavac: Edit + Delete *@
+            @* Akcije za vlasnika oglasa *@
             @if (canEdit)
             {
-                <button class="btn btn-warning me-2"
-                        @onclick="Edit">
-                    Edit
+                <button class="btn btn-warning me-2" @onclick="Edit">
+                    Izmeni
                 </button>
             }
 
             @if (canDelete)
             {
-                <button class="btn btn-danger me-2"
-                        @onclick="Delete">
-                    Delete
+                <button class="btn btn-danger me-2" @onclick="Delete">
+                    Obrisi
                 </button>
             }
 
-            @* Kandidat: Apply *@
+            @* Akcija za kandidata (prijava na oglas) *@
             @if (currentUserRole == "Kandidat")
             {
                 @if (currentUserSuspended)
                 {
                     <div class="alert alert-warning mt-3">
-                        Suspendovani korisnik ne može da se prijavljuje na oglase.
+                        Suspendovani korisnik ne moze da se prijavljuje na oglase.
                     </div>
                 }
                 else if (alreadyApplied)
                 {
                     <div class="alert alert-info mt-3">
-                        Već ste se prijavili na ovaj oglas.
+                        Vec ste se prijavili na ovaj oglas.
                     </div>
                 }
 
                 <button class="btn btn-primary mt-2"
                         disabled="@(!canApply)"
                         @onclick="ApplyToOglas">
-                    Apply
+                    Prijavi se
                 </button>
             }
         </div>
@@ -127,14 +125,18 @@ else
 }
 
 @code {
+    // ID oglasa iz rute
     [Parameter] public int id { get; set; }
 
+    // Podaci oglasa i poslodavca
     private Oglas? oglas;
     private Korisnik? poslodavac;
 
+    // Poruke za UI
     private string? errorMessage;
     private string? infoMessage;
 
+    // Pomocni podaci za prikaz i prava pristupa
     private int prijavaCount;
 
     private int currentUserId;
@@ -147,11 +149,13 @@ else
     private bool canEdit;
     private bool canDelete;
 
+    // Inicijalno ucitavanje
     protected override void OnInitialized()
     {
         Load();
     }
 
+    // Ucitava oglas, korisnika i racuna stanje dugmica
     private void Load()
     {
         errorMessage = null;
@@ -160,12 +164,11 @@ else
         oglas = oglasBus.GetById(id);
         if (oglas == null || oglas.IdOglasa == 0)
         {
-            errorMessage = "Oglas nije pronađen.";
+            errorMessage = "Oglas nije pronadjen.";
             oglas = null;
             return;
         }
 
-        // employer info
         if (oglas.IdPoslodavca > 0)
         {
             var p = korisnikBus.GetById(oglas.IdPoslodavca);
@@ -176,7 +179,6 @@ else
             poslodavac = null;
         }
 
-        // current user
         var current = korisnikBus.GetCurrentUser();
         if (current != null && current.IdKorisnika != 0)
         {
@@ -191,15 +193,13 @@ else
             currentUserSuspended = false;
         }
 
-        // rights (poslodavac can edit/delete own even if suspended)
         canEdit = currentUserRole == "Poslodavac" && currentUserId > 0 && oglas.IdPoslodavca == currentUserId;
-        canDelete = (currentUserRole == "Poslodavac" && currentUserId > 0 && oglas.IdPoslodavca == currentUserId)
-                    || currentUserRole == "Admin";
+        canDelete =
+            (currentUserRole == "Poslodavac" && currentUserId > 0 && oglas.IdPoslodavca == currentUserId)
+            || currentUserRole == "Admin";
 
-        // prijava count
         prijavaCount = prijavaBus.CountForOglas(id);
 
-        // kandidat apply state
         alreadyApplied = false;
         if (currentUserRole == "Kandidat" && currentUserId > 0)
         {
@@ -215,11 +215,13 @@ else
             && oglas.DatumIstekaOglasa > DateTime.Now;
     }
 
+    // Navigacija na izmenu oglasa
     private void Edit()
     {
         Navigation.NavigateTo($"/editoglas/{id}");
     }
 
+    // Brisanje oglasa uz potvrdu
     private async Task Delete()
     {
         var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati oglas?");
@@ -237,6 +239,7 @@ else
         }
     }
 
+    // Kandidat se prijavljuje na oglas uz potvrdu
     private async Task ApplyToOglas()
     {
         var confirm = await JS.InvokeAsync<bool>("confirm", "Prijaviti se na oglas?");
@@ -249,8 +252,8 @@ else
 
             prijavaBus.Apply(id, currentUserId, currentUserRole, currentUserSuspended);
 
-            infoMessage = "Uspešno ste se prijavili.";
-            Load(); // refresh count + alreadyApplied + button state
+            infoMessage = "Uspesno ste se prijavili.";
+            Load();
         }
         catch (Exception ex)
         {

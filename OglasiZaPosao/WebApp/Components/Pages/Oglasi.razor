@@ -1,21 +1,22 @@
 ﻿@page "/oglasi"
-@rendermode InteractiveServer
 
 @using Entities
 @using BusinessLayer.Abstract
+@using Microsoft.AspNetCore.WebUtilities
 
 @inject IOglasBusiness oglasBus
 @inject IKorisnikBusiness korisnikBus
 @inject IPrijavaBusiness prijavaBus
+@inject IKategorijaBusiness kategorijaBus
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
-
 <PageTitle>Oglasi</PageTitle>
 
+@* UI: naslov *@
 <h1>Oglasi</h1>
 
+@* UI: prikaz greske i info poruke *@
 @if (!string.IsNullOrEmpty(errorMessage))
 {
     <div class="alert alert-danger">@errorMessage</div>
@@ -26,120 +27,285 @@
     <div class="alert alert-info">@infoMessage</div>
 }
 
+@* UI: filteri *@
+<div class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-4">
+        <label class="form-label">Pretraga</label>
+        <input class="form-control"
+               placeholder="Pozicija / opis / poslodavac..."
+               @bind="SearchText"
+               @bind:event="oninput" />
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label class="form-label">Status</label>
+        <select class="form-select" @bind="FilterStatus">
+            <option value="">Svi</option>
+            <option value="Aktivan">Aktivan</option>
+            <option value="Zatvoren">Zatvoren</option>
+        </select>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label class="form-label">Kategorija</label>
+        <select class="form-select" @bind="FilterKategorijaId">
+            <option value="0">Sve kategorije</option>
+            @foreach (var k in kategorije)
+            {
+                <option value="@k.IdKategorije">@k.NazivKategorije</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+        <label class="form-label">Velicina strane</label>
+        <select class="form-select" @bind="PageSize">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+        </select>
+    </div>
+</div>
+
+@* UI: tabela oglasa *@
 <table class="table text-center align-middle">
     <thead>
         <tr>
             <th>#</th>
-            <th>Naziv pozicije</th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("NazivPozicije")'>
+                Naziv pozicije @SortIcon("NazivPozicije")
+            </th>
+
             <th>Opis posla</th>
-            <th>Datum objave</th>
-            <th>Datum isteka</th>
-            <th>Plata (RSD)</th>
-            <th>Status</th>
-            <th>Poslodavac</th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("DatumObjave")'>
+                Datum objave @SortIcon("DatumObjave")
+            </th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("DatumIsteka")'>
+                Datum isteka @SortIcon("DatumIsteka")
+            </th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("Plata")'>
+                Plata (RSD) @SortIcon("Plata")
+            </th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("Status")'>
+                Status @SortIcon("Status")
+            </th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("Poslodavac")'>
+                Poslodavac @SortIcon("Poslodavac")
+            </th>
+
             <th>Akcije</th>
         </tr>
     </thead>
 
     <tbody>
-        @foreach (var o in oglasi)
+        @if (paged.Count == 0)
         {
             <tr>
-                <td>@(oglasi.IndexOf(o) + 1)</td>
-
-                <td>
-                    <a class="fw-bold text-decoration-none" href="/oglas/@o.IdOglasa">
-                        @o.NazivPozicije
-                    </a>
-                </td>
-
-                <td style="max-width: 350px; text-align:left;">
-                    @o.OpisPosla
-                </td>
-
-                <td>@o.DatumObjaveOglasa.ToString("dd.MM.yyyy")</td>
-                <td>@o.DatumIstekaOglasa.ToString("dd.MM.yyyy")</td>
-                <td>@o.Plata.ToString("N2")</td>
-                <td>@o.StatusOglasa</td>
-
-                <td>
-                    @{
-                        var name = GetPoslodavacName(o.IdPoslodavca);
-                        var hasUser = poslodavacExists.ContainsKey(o.IdPoslodavca) && poslodavacExists[o.IdPoslodavca];
-
-                        if (o.IdPoslodavca > 0 && hasUser)
-                        {
-                            <a class="text-decoration-none" href="/korisnik/@o.IdPoslodavca">@name</a>
-                        }
-                        else
-                        {
-                            @name
-                        }
-                    }
-                </td>
-
-                <td style="min-width: 230px;">
-                    @* EDIT: only owner poslodavac *@
-                    @if (IsOwnerPoslodavac(o))
-                    {
-                        <button class="btn btn-warning btn-sm me-2"
-                                @onclick="() => Edit(o.IdOglasa)">
-                            Edit
-                        </button>
-                    }
-
-                    @* DELETE: owner poslodavac (even if suspended) OR admin *@
-                    @if (CanDelete(o))
-                    {
-                        <button class="btn btn-danger btn-sm me-2"
-                                @onclick="() => Delete(o.IdOglasa)">
-                            Delete
-                        </button>
-                    }
-
-                    @* APPLY: only kandidat *@
-                    @if (currentUserRole == "Kandidat")
-                    {
-                        <button class="btn btn-primary btn-sm"
-                                disabled="@(!CanApply(o))"
-                                @onclick="() => Apply(o.IdOglasa)">
-                            Apply
-                        </button>
-                    }
-                </td>
+                <td colspan="9" class="text-muted">Nema rezultata.</td>
             </tr>
+        }
+        else
+        {
+            @for (int i = 0; i < paged.Count; i++)
+            {
+                var o = paged[i];
+                var index = (page - 1) * PageSize + i + 1;
+
+                <tr>
+                    <td>@index</td>
+
+                    <td>
+                        <a class="fw-bold text-decoration-none" href="/oglas/@o.IdOglasa">
+                            @o.NazivPozicije
+                        </a>
+                    </td>
+
+                    <td style="max-width: 350px; text-align:left;">
+                        @o.OpisPosla
+                    </td>
+
+                    <td>@o.DatumObjaveOglasa.ToString("dd.MM.yyyy")</td>
+                    <td>@o.DatumIstekaOglasa.ToString("dd.MM.yyyy")</td>
+                    <td>@o.Plata.ToString("N2")</td>
+
+                    @* UI: status kao bedz *@
+                    <td>
+                        <span class="badge @OglasStatusBadgeClass(o.StatusOglasa)">
+                            @o.StatusOglasa
+                        </span>
+                    </td>
+
+                    <td>
+                        @{
+                            var name = GetPoslodavacName(o.IdPoslodavca);
+                            var hasUser = poslodavacExists.ContainsKey(o.IdPoslodavca) && poslodavacExists[o.IdPoslodavca];
+
+                            if (o.IdPoslodavca > 0 && hasUser)
+                            {
+                                <a class="text-decoration-none" href="/korisnik/@o.IdPoslodavca">@name</a>
+                            }
+                            else
+                            {
+                                @name
+                            }
+                        }
+                    </td>
+
+                    @* UI: akcije (izmena/brisanje/prijava) *@
+                    <td style="min-width: 230px;">
+                        @if (IsOwnerPoslodavac(o))
+                        {
+                            <button class="btn btn-warning btn-sm me-2"
+                                    @onclick="() => Edit(o.IdOglasa)">
+                                Izmeni
+                            </button>
+                        }
+
+                        @if (CanDelete(o))
+                        {
+                            <button class="btn btn-danger btn-sm me-2"
+                                    @onclick="() => Delete(o.IdOglasa)">
+                                Obrisi
+                            </button>
+                        }
+
+                        @if (currentUserRole == "Kandidat")
+                        {
+                            <button class="btn btn-primary btn-sm"
+                                    disabled="@(!CanApply(o))"
+                                    @onclick="() => Apply(o.IdOglasa)">
+                                Prijavi se
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
         }
     </tbody>
 </table>
 
-@code {
-    private List<Oglas> oglasi = new();
+@* UI: paginacija *@
+<div class="d-flex justify-content-between align-items-center">
+    <div class="text-muted">Ukupno: @filteredCount</div>
 
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(page <= 1)"
+                @onclick="PrevPage">
+            Prethodna
+        </button>
+
+        <span class="text-muted">Strana @(page) / @totalPages</span>
+
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(page >= totalPages)"
+                @onclick="NextPage">
+            Sledeca
+        </button>
+    </div>
+</div>
+
+@code {
+    @* Podaci: oglasi i kategorije *@
+    private List<Oglas> all = new();
+    private List<Oglas> paged = new();
+    private List<Kategorija> kategorije = new();
+
+    @* Stanje: poruke *@
     private string? errorMessage;
     private string? infoMessage;
 
+    @* Stanje: trenutni korisnik *@
     private int currentUserId;
     private string currentUserRole = "";
     private bool currentUserSuspended;
 
-    // for display (avoid calling DB every render)
+    @* Pomocne mape za poslodavce *@
     private Dictionary<int, string> poslodavacNames = new();
     private Dictionary<int, bool> poslodavacExists = new();
 
-    // kandidat: set of oglas IDs he already applied to
+    @* Stanje: prijave kandidata *@
     private HashSet<int> appliedOglasIds = new();
 
-    protected override void OnInitialized()
+    @* Stanje: kontrola ucitavanja *@
+    private bool isLoaded = false;
+
+    @* Stanje: paginacija i sortiranje *@
+    private int page = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+    private int filteredCount = 0;
+
+    private string sortCol = "DatumObjave";
+    private bool sortAsc = false;
+
+    @* Filter: pretraga *@
+    private string _searchText = "";
+    private string SearchText
     {
-        Load();
+        get => _searchText;
+        set { _searchText = value ?? ""; page = 1; Apply(); }
     }
 
-    private void Load()
+    @* Filter: status *@
+    private string _filterStatus = "";
+    private string FilterStatus
     {
-        errorMessage = null;
-        infoMessage = null;
+        get => _filterStatus;
+        set { _filterStatus = value ?? ""; page = 1; Apply(); }
+    }
 
-        // current user
+    @* Filter: kategorija *@
+    private int _filterKategorijaId = 0;
+    private int FilterKategorijaId
+    {
+        get => _filterKategorijaId;
+        set
+        {
+            _filterKategorijaId = value;
+            page = 1;
+            if (isLoaded) Apply();
+        }
+    }
+
+    @* UI binding: velicina strane *@
+    private int PageSize
+    {
+        get => pageSize;
+        set { pageSize = value; page = 1; Apply(); }
+    }
+
+    @* Lifecycle: ucitaj sve podatke *@
+    protected override void OnInitialized()
+    {
+        LoadAll();
+        isLoaded = true;
+        Apply();
+    }
+
+    @* Lifecycle: citanje query parametara za filtriranje po kategoriji *@
+    protected override void OnParametersSet()
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var q = QueryHelpers.ParseQuery(uri.Query);
+
+        if (q.TryGetValue("kategorijaId", out var v1) && int.TryParse(v1, out var id1))
+            FilterKategorijaId = id1;
+        else if (q.TryGetValue("categoryId", out var v2) && int.TryParse(v2, out var id2))
+            FilterKategorijaId = id2;
+    }
+
+    @* Ucitavanje: korisnik, oglasi, poslodavci i prijave *@
+    private void LoadAll()
+    {
+        kategorije = kategorijaBus.GetKategorije();
+
         var current = korisnikBus.GetCurrentUser();
         if (current != null && current.IdKorisnika != 0)
         {
@@ -154,14 +320,12 @@
             currentUserSuspended = false;
         }
 
-        // load oglasi
-        oglasi = oglasBus.GetAll();
+        all = oglasBus.GetAll();
 
-        // build poslodavac lookup
         poslodavacNames.Clear();
         poslodavacExists.Clear();
 
-        foreach (var o in oglasi)
+        foreach (var o in all)
         {
             if (o.IdPoslodavca <= 0)
             {
@@ -186,7 +350,6 @@
             }
         }
 
-        // kandidat applied set
         appliedOglasIds.Clear();
         if (currentUserRole == "Kandidat" && currentUserId > 0)
         {
@@ -196,21 +359,87 @@
         }
     }
 
-    private string GetPoslodavacName(int idPoslodavca)
+    @* Logika: primeni filtere/sort/paging *@
+    private void Apply()
     {
-        if (poslodavacNames.TryGetValue(idPoslodavca, out var name))
-            return name;
+        IEnumerable<Oglas> q = all;
 
-        return idPoslodavca > 0 ? $"#{idPoslodavca}" : "(nepoznat)";
+        if (!string.IsNullOrWhiteSpace(FilterStatus))
+            q = q.Where(x => string.Equals(x.StatusOglasa ?? "", FilterStatus, StringComparison.OrdinalIgnoreCase));
+
+        if (FilterKategorijaId > 0)
+            q = q.Where(x => x.IdKategorijaPosla == FilterKategorijaId);
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
+        {
+            var s = SearchText.Trim().ToLowerInvariant();
+            q = q.Where(x =>
+                (x.NazivPozicije ?? "").ToLowerInvariant().Contains(s) ||
+                (x.OpisPosla ?? "").ToLowerInvariant().Contains(s) ||
+                GetPoslodavacName(x.IdPoslodavca).ToLowerInvariant().Contains(s));
+        }
+
+        q = (sortCol, sortAsc) switch
+        {
+            ("NazivPozicije", true) => q.OrderBy(x => x.NazivPozicije),
+            ("NazivPozicije", false) => q.OrderByDescending(x => x.NazivPozicije),
+
+            ("DatumObjave", true) => q.OrderBy(x => x.DatumObjaveOglasa),
+            ("DatumObjave", false) => q.OrderByDescending(x => x.DatumObjaveOglasa),
+
+            ("DatumIsteka", true) => q.OrderBy(x => x.DatumIstekaOglasa),
+            ("DatumIsteka", false) => q.OrderByDescending(x => x.DatumIstekaOglasa),
+
+            ("Plata", true) => q.OrderBy(x => x.Plata),
+            ("Plata", false) => q.OrderByDescending(x => x.Plata),
+
+            ("Status", true) => q.OrderBy(x => x.StatusOglasa),
+            ("Status", false) => q.OrderByDescending(x => x.StatusOglasa),
+
+            ("Poslodavac", true) => q.OrderBy(x => GetPoslodavacName(x.IdPoslodavca)),
+            ("Poslodavac", false) => q.OrderByDescending(x => GetPoslodavacName(x.IdPoslodavca)),
+
+            _ => q.OrderByDescending(x => x.DatumObjaveOglasa)
+        };
+
+        filteredCount = q.Count();
+        totalPages = Math.Max(1, (int)Math.Ceiling(filteredCount / (double)PageSize));
+        if (page > totalPages) page = totalPages;
+
+        paged = q.Skip((page - 1) * PageSize).Take(PageSize).ToList();
     }
 
+    @* UI: sortiranje *@
+    private void SetSort(string col)
+    {
+        if (sortCol == col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = true; }
+        Apply();
+    }
+
+    @* UI: ikonica za sortiranje *@
+    private string SortIcon(string col) => sortCol == col ? (sortAsc ? "▲" : "▼") : "";
+
+    @* UI: paginacija *@
+    private void PrevPage() { if (page > 1) { page--; Apply(); } }
+    private void NextPage() { if (page < totalPages) { page++; Apply(); } }
+
+    @* Pomocno: naziv poslodavca *@
+    private string GetPoslodavacName(int idPoslodavca)
+        => poslodavacNames.TryGetValue(idPoslodavca, out var name)
+            ? name
+            : (idPoslodavca > 0 ? $"#{idPoslodavca}" : "(nepoznat)");
+
+    @* Pravilo: da li je trenutni korisnik vlasnik oglasa *@
     private bool IsOwnerPoslodavac(Oglas o)
         => currentUserRole == "Poslodavac" && currentUserId > 0 && o.IdPoslodavca == currentUserId;
 
+    @* Pravilo: ko sme da brise oglas *@
     private bool CanDelete(Oglas o)
         => (currentUserRole == "Poslodavac" && currentUserId > 0 && o.IdPoslodavca == currentUserId)
             || currentUserRole == "Admin";
 
+    @* Pravilo: da li kandidat moze da se prijavi *@
     private bool CanApply(Oglas o)
     {
         if (currentUserRole != "Kandidat") return false;
@@ -229,11 +458,10 @@
         return true;
     }
 
-    private void Edit(int id)
-    {
-        Navigation.NavigateTo($"/editoglas/{id}");
-    }
+    @* Navigacija: izmena oglasa *@
+    private void Edit(int id) => Navigation.NavigateTo($"/editoglas/{id}");
 
+    @* Akcija: brisanje oglasa *@
     private async Task Delete(int id)
     {
         var confirm = await JS.InvokeAsync<bool>("confirm", "Obrisati oglas?");
@@ -243,7 +471,8 @@
         {
             errorMessage = null;
             oglasBus.DeleteOglas(id, currentUserId, currentUserRole);
-            Load();
+            LoadAll();
+            Apply();
         }
         catch (Exception ex)
         {
@@ -251,6 +480,7 @@
         }
     }
 
+    @* Akcija: prijava na oglas *@
     private async Task Apply(int oglasId)
     {
         var confirm = await JS.InvokeAsync<bool>("confirm", "Prijaviti se na oglas?");
@@ -264,11 +494,19 @@
             prijavaBus.Apply(oglasId, currentUserId, currentUserRole, currentUserSuspended);
 
             appliedOglasIds.Add(oglasId);
-            infoMessage = "Uspešno ste se prijavili.";
+            infoMessage = "Uspesno ste se prijavili.";
         }
         catch (Exception ex)
         {
             errorMessage = ex.Message;
         }
     }
+
+    @* UI: boje za status oglasa *@
+    private string OglasStatusBadgeClass(string? status) => status switch
+    {
+        "Aktivan" => "bg-success",
+        "Zatvoren" => "bg-danger",
+        _ => "bg-secondary"
+    };
 }

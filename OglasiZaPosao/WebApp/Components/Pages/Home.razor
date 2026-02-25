@@ -1,7 +1,220 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+@using Entities
+@using BusinessLayer.Abstract
 
-<h1>Hello, world!</h1>
+@inject IKorisnikBusiness korisnikBus
+@inject IKategorijaBusiness kategorijaBus
+@inject IOglasBusiness oglasBus
+@inject IPrijavaBusiness prijavaBus
+@inject NavigationManager Navigation
 
-Welcome to your new app.
+<PageTitle>Pocetna</PageTitle>
+
+@* UI: naslov + pozdrav *@
+<h1>Pocetna</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else
+{
+    <div class="mb-3">
+        @if (current != null && current.IdKorisnika != 0)
+        {
+            <h4>Dobrodosao, @current.NazivKorisnika!</h4>
+        }
+        else
+        {
+            <h4>Dobrodosli!</h4>
+        }
+
+        @* UI: brze akcije *@
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <button class="btn btn-primary" @onclick="GoOglasi">
+                Listaj oglase
+            </button>
+
+            <button class="btn btn-outline-primary" @onclick="GoPrijave">
+                Moje prijave
+            </button>
+
+            @if (isPoslodavac)
+            {
+                <button class="btn btn-outline-secondary" @onclick="GoMojiOglasi">
+                    Moji oglasi
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="row g-3">
+        @* UI: najpopularnije kategorije *@
+        <div class="col-12 col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Najpopularnije kategorije</h5>
+
+                    @if (topKategorije.Count == 0)
+                    {
+                        <div class="text-muted">Nema aktivnih oglasa po kategorijama.</div>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var k in topKategorije)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a class="text-decoration-none fw-bold"
+                                       href="/oglasi?kategorijaId=@k.IdKategorije">
+                                        @k.NazivKategorije
+                                    </a>
+
+                                    <span class="badge bg-secondary">
+                                        @k.BrojOglasa
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* UI: najpopularniji oglasi *@
+        <div class="col-12 col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Najpopularniji oglasi</h5>
+
+                    @if (topOglasi.Count == 0)
+                    {
+                        <div class="text-muted">Nema aktivnih (neisteklih) oglasa.</div>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var o in topOglasi)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <a class="text-decoration-none fw-bold"
+                                       href="/oglas/@o.IdOglasa">
+                                        @o.NazivPozicije
+                                    </a>
+
+                                    <span class="badge bg-secondary">
+                                        @o.BrojPrijava
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // UI: stanje korisnika
+    private Korisnik? current;
+    private bool isPoslodavac;
+
+    // UI: poruka o gresci
+    private string? errorMessage;
+
+    // UI: top liste (max 5)
+    private List<TopKategorijaRow> topKategorije = new();
+    private List<TopOglasRow> topOglasi = new();
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            errorMessage = null;
+
+            // Ulogovani korisnik
+            current = korisnikBus.GetCurrentUser();
+            var role = current?.TipKorisnika ?? "";
+            isPoslodavac = string.Equals(role, "Poslodavac", StringComparison.OrdinalIgnoreCase);
+
+            // Ucitavanje podataka
+            var kategorije = kategorijaBus.GetKategorije() ?? new List<Kategorija>();
+            var oglasi = oglasBus.GetAll() ?? new List<Oglas>();
+
+            // Samo aktivni i neistekli oglasi
+            var aktivni = oglasi
+                .Where(o =>
+                    o != null &&
+                    o.IdOglasa != 0 &&
+                    string.Equals(o.StatusOglasa ?? "", "Aktivan", StringComparison.OrdinalIgnoreCase) &&
+                    o.DatumIstekaOglasa > DateTime.Now)
+                .ToList();
+
+            // Top kategorije po broju aktivnih oglasa
+            var catCounts = aktivni
+                .GroupBy(o => o.IdKategorijaPosla)
+                .Select(g => new { IdKategorije = g.Key, Broj = g.Count() })
+                .OrderByDescending(x => x.Broj)
+                .Take(5)
+                .ToList();
+
+            topKategorije = catCounts
+                .Select(x =>
+                {
+                    var k = kategorije.FirstOrDefault(z => z.IdKategorije == x.IdKategorije);
+                    return new TopKategorijaRow
+                    {
+                        IdKategorije = x.IdKategorije,
+                        NazivKategorije = k?.NazivKategorije ?? $"Kategorija #{x.IdKategorije}",
+                        BrojOglasa = x.Broj
+                    };
+                })
+                .ToList();
+
+            // Top oglasi po broju prijava (za aktivne + neistekle)
+            var oglasRows = new List<TopOglasRow>();
+            foreach (var o in aktivni)
+            {
+                var broj = prijavaBus.CountForOglas(o.IdOglasa);
+                oglasRows.Add(new TopOglasRow
+                {
+                    IdOglasa = o.IdOglasa,
+                    NazivPozicije = o.NazivPozicije ?? $"Oglas #{o.IdOglasa}",
+                    BrojPrijava = broj
+                });
+            }
+
+            topOglasi = oglasRows
+                .OrderByDescending(x => x.BrojPrijava)
+                .ThenBy(x => x.NazivPozicije)
+                .Take(5)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    // Navigacija (bez inline string navodnika u atributu)
+    private void GoOglasi() => Navigation.NavigateTo("/oglasi");
+    private void GoPrijave() => Navigation.NavigateTo("/prijave");
+    private void GoMojiOglasi() => Navigation.NavigateTo("/oglasi?moji=1");
+
+    // View modeli za prikaz
+    private class TopKategorijaRow
+    {
+        public int IdKategorije { get; set; }
+        public string NazivKategorije { get; set; } = "";
+        public int BrojOglasa { get; set; }
+    }
+
+    private class TopOglasRow
+    {
+        public int IdOglasa { get; set; }
+        public string NazivPozicije { get; set; } = "";
+        public int BrojPrijava { get; set; }
+    }
+}

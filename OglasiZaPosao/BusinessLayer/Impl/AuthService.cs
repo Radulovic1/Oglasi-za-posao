@@ -29,63 +29,49 @@ namespace BusinessLayer.Impl
 
         public AuthResponse? Register(RegisterRequest request)
         {
-            var existingUser =
-                _korisnikRepository.GetByNazivKorisnika(request.NazivKorisnika);
-
-            if (request.NazivKorisnika == existingUser.NazivKorisnika)
+            // ✅ SAFE: repo može vratiti null
+            var existingUser = _korisnikRepository.GetByNazivKorisnika(request.NazivKorisnika);
+            if (existingUser != null && existingUser.IdKorisnika != 0)
                 return null;
 
-            var existingEmail =
-                _korisnikRepository.GetByEmail(request.Email);
-
-            if (existingEmail.EmailKorisnika == request.Email)
+            var existingEmail = _korisnikRepository.GetByEmail(request.Email);
+            if (existingEmail != null && existingEmail.IdKorisnika != 0)
                 return null;
 
             var korisnik = new Korisnik
             {
                 NazivKorisnika = request.NazivKorisnika,
                 EmailKorisnika = request.Email,
-                LozinkaHashKorisnika =
-                    BCrypt.Net.BCrypt.HashPassword(request.Password),
-
+                LozinkaHashKorisnika = BCrypt.Net.BCrypt.HashPassword(request.Password),
                 TipKorisnika = request.TipKorisnika,
                 DatumRegistracije = DateTime.UtcNow
             };
 
-            korisnik.RefreshToken =
-                _jwtService.GenerateRefreshToken();
+            korisnik.RefreshToken = _jwtService.GenerateRefreshToken();
 
-            korisnik.RefreshTokenExpiry =
-                DateTime.UtcNow.AddDays(
-                    _jwtSettings.RefreshTokenExpirationDays);
+            korisnik.RefreshTokenExpiry = DateTime.UtcNow.AddDays(
+                _jwtSettings.RefreshTokenExpirationDays);
 
             var success = _korisnikRepository.Add(korisnik);
-
             if (!success)
                 return null;
 
-            var createdUser =
-                _korisnikRepository.GetByNazivKorisnika(
-                    korisnik.NazivKorisnika!);
-
-            if (createdUser == null)
+            var createdUser = _korisnikRepository.GetByNazivKorisnika(korisnik.NazivKorisnika!);
+            if (createdUser == null || createdUser.IdKorisnika == 0)
                 return null;
 
-            var accessToken =
-                _jwtService.GenerateAccessToken(
-                    createdUser.IdKorisnika,
-                    createdUser.NazivKorisnika!,
-                    createdUser.EmailKorisnika!,
-                    createdUser.TipKorisnika!
-                );
+            var accessToken = _jwtService.GenerateAccessToken(
+                createdUser.IdKorisnika,
+                createdUser.NazivKorisnika!,
+                createdUser.EmailKorisnika!,
+                createdUser.TipKorisnika!
+            );
 
             return new AuthResponse
             {
                 AccessToken = accessToken,
                 RefreshToken = createdUser.RefreshToken!,
-                ExpiresIn =
-                    _jwtSettings.AccessTokenExpirationMinutes * 60,
-
+                ExpiresIn = _jwtSettings.AccessTokenExpirationMinutes * 60,
                 Username = createdUser.NazivKorisnika!,
                 Email = createdUser.EmailKorisnika!,
                 UserId = createdUser.IdKorisnika,
@@ -95,42 +81,33 @@ namespace BusinessLayer.Impl
 
         public AuthResponse? Login(LoginRequest request)
         {
-            var korisnik =
-                _korisnikRepository.GetByNazivKorisnika(
-                    request.Username);
+            var korisnik = _korisnikRepository.GetByNazivKorisnika(request.Username);
 
             if (korisnik == null)
                 return null;
 
-            if (!BCrypt.Net.BCrypt.Verify(
-                    request.Password,
-                    korisnik.LozinkaHashKorisnika))
+            if (!BCrypt.Net.BCrypt.Verify(request.Password, korisnik.LozinkaHashKorisnika))
                 return null;
 
-            korisnik.RefreshToken =
-                _jwtService.GenerateRefreshToken();
+            korisnik.RefreshToken = _jwtService.GenerateRefreshToken();
 
-            korisnik.RefreshTokenExpiry =
-                DateTime.UtcNow.AddDays(
-                    _jwtSettings.RefreshTokenExpirationDays);
+            korisnik.RefreshTokenExpiry = DateTime.UtcNow.AddDays(
+                _jwtSettings.RefreshTokenExpirationDays);
 
             _korisnikRepository.Update(korisnik);
 
-            var accessToken =
-                _jwtService.GenerateAccessToken(
-                    korisnik.IdKorisnika,
-                    korisnik.NazivKorisnika!,
-                    korisnik.EmailKorisnika!,
-                    korisnik.TipKorisnika!
-                );
+            var accessToken = _jwtService.GenerateAccessToken(
+                korisnik.IdKorisnika,
+                korisnik.NazivKorisnika!,
+                korisnik.EmailKorisnika!,
+                korisnik.TipKorisnika!
+            );
 
             return new AuthResponse
             {
                 AccessToken = accessToken,
                 RefreshToken = korisnik.RefreshToken!,
-                ExpiresIn =
-                    _jwtSettings.AccessTokenExpirationMinutes * 60,
-
+                ExpiresIn = _jwtSettings.AccessTokenExpirationMinutes * 60,
                 Username = korisnik.NazivKorisnika!,
                 Email = korisnik.EmailKorisnika!,
                 UserId = korisnik.IdKorisnika,
@@ -140,37 +117,30 @@ namespace BusinessLayer.Impl
 
         public AuthResponse? RefreshToken(string refreshToken)
         {
-            var korisnik =
-                _korisnikRepository.GetByRefreshToken(refreshToken);
+            var korisnik = _korisnikRepository.GetByRefreshToken(refreshToken);
 
-            if (korisnik == null ||
-                korisnik.RefreshTokenExpiry < DateTime.UtcNow)
+            if (korisnik == null || korisnik.RefreshTokenExpiry < DateTime.UtcNow)
                 return null;
 
-            korisnik.RefreshToken =
-                _jwtService.GenerateRefreshToken();
+            korisnik.RefreshToken = _jwtService.GenerateRefreshToken();
 
-            korisnik.RefreshTokenExpiry =
-                DateTime.UtcNow.AddDays(
-                    _jwtSettings.RefreshTokenExpirationDays);
+            korisnik.RefreshTokenExpiry = DateTime.UtcNow.AddDays(
+                _jwtSettings.RefreshTokenExpirationDays);
 
             _korisnikRepository.Update(korisnik);
 
-            var accessToken =
-                _jwtService.GenerateAccessToken(
-                    korisnik.IdKorisnika,
-                    korisnik.NazivKorisnika!,
-                    korisnik.EmailKorisnika!,
-                    korisnik.TipKorisnika!
-                );
+            var accessToken = _jwtService.GenerateAccessToken(
+                korisnik.IdKorisnika,
+                korisnik.NazivKorisnika!,
+                korisnik.EmailKorisnika!,
+                korisnik.TipKorisnika!
+            );
 
             return new AuthResponse
             {
                 AccessToken = accessToken,
                 RefreshToken = korisnik.RefreshToken!,
-                ExpiresIn =
-                    _jwtSettings.AccessTokenExpirationMinutes * 60,
-
+                ExpiresIn = _jwtSettings.AccessTokenExpirationMinutes * 60,
                 Username = korisnik.NazivKorisnika!,
                 Email = korisnik.EmailKorisnika!,
                 UserId = korisnik.IdKorisnika,
@@ -183,25 +153,17 @@ namespace BusinessLayer.Impl
             return _korisnikRepository.Get(userId);
         }
 
-        public bool ChangePassword(
-            int userId,
-            string oldPassword,
-            string newPassword)
+        public bool ChangePassword(int userId, string oldPassword, string newPassword)
         {
-            var korisnik =
-                _korisnikRepository.Get(userId);
+            var korisnik = _korisnikRepository.Get(userId);
 
             if (korisnik == null)
                 return false;
 
-            if (!BCrypt.Net.BCrypt.Verify(
-                    oldPassword,
-                    korisnik.LozinkaHashKorisnika))
+            if (!BCrypt.Net.BCrypt.Verify(oldPassword, korisnik.LozinkaHashKorisnika))
                 return false;
 
-            korisnik.LozinkaHashKorisnika =
-                BCrypt.Net.BCrypt.HashPassword(newPassword);
-
+            korisnik.LozinkaHashKorisnika = BCrypt.Net.BCrypt.HashPassword(newPassword);
             _korisnikRepository.Update(korisnik);
 
             return true;

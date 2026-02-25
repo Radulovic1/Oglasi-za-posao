@@ -1,104 +1,104 @@
-﻿using Microsoft.AspNetCore.Components.Authorization;
+﻿using BusinessLayer.Abstract;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.JSInterop;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
 namespace WebApp.Auth
 {
-    public class CustomAuthenticationStateProvider
-        : AuthenticationStateProvider
+    public class CustomAuthenticationStateProvider : AuthenticationStateProvider
     {
+        private const string TokenKey = "authToken";
+
         private readonly IJSRuntime _jsRuntime;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IHttpContextAccessor _http;
+        private readonly IJwtService _jwtService;
 
         private readonly ClaimsPrincipal _anonymous =
             new ClaimsPrincipal(new ClaimsIdentity());
 
         public CustomAuthenticationStateProvider(
             IJSRuntime jsRuntime,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IJwtService jwtService)
         {
             _jsRuntime = jsRuntime;
-            _httpContextAccessor = httpContextAccessor;
+            _http = httpContextAccessor;
+            _jwtService = jwtService;
         }
 
-        public override async Task<AuthenticationState>
-            GetAuthenticationStateAsync()
+        public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
             try
             {
-                var token =
-                    await _jsRuntime.InvokeAsync<string>(
-                        "localStorage.getItem",
-                        "authToken");
+                var token = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", TokenKey);
 
                 if (string.IsNullOrWhiteSpace(token))
+                {
+                    SetHttpUser(_anonymous);
                     return new AuthenticationState(_anonymous);
+                }
 
-                var handler = new JwtSecurityTokenHandler();
-                var jwtToken = handler.ReadJwtToken(token);
+                // ✅ REAL JWT validation: signature + issuer + audience + lifetime
+                var principal = _jwtService.ValidateToken(token);
 
-                var identity =
-                    new ClaimsIdentity(
-                        jwtToken.Claims,
-                        "jwt",
-                        ClaimTypes.Name,
-                        ClaimTypes.Role);
+                if (principal == null || principal.Identity == null || !principal.Identity.IsAuthenticated)
+                {
+                    await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", TokenKey);
+                    SetHttpUser(_anonymous);
+                    return new AuthenticationState(_anonymous);
+                }
 
-                var user =
-                    new ClaimsPrincipal(identity);
+                // Ensure Name/Role claim types behave consistently
+                var identity = new ClaimsIdentity(principal.Claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
+                var user = new ClaimsPrincipal(identity);
 
-                if (_httpContextAccessor.HttpContext != null)
-                    _httpContextAccessor.HttpContext.User = user;
-
+                SetHttpUser(user);
                 return new AuthenticationState(user);
             }
             catch
             {
+                SetHttpUser(_anonymous);
                 return new AuthenticationState(_anonymous);
             }
         }
 
         public async Task MarkUserAsAuthenticated(string token)
         {
-            await _jsRuntime.InvokeVoidAsync(
-                "localStorage.setItem",
-                "authToken",
-                token);
+            // Optional but good: validate before accepting token
+            var principal = _jwtService.ValidateToken(token);
+            if (principal == null || principal.Identity == null || !principal.Identity.IsAuthenticated)
+            {
+                // Don't store bad token
+                await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", TokenKey);
+                SetHttpUser(_anonymous);
+                NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(_anonymous)));
+                return;
+            }
 
-            var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadJwtToken(token);
+            await _jsRuntime.InvokeVoidAsync("localStorage.setItem", TokenKey, token);
 
-            var identity =
-                new ClaimsIdentity(
-                    jwtToken.Claims,
-                    "jwt",
-                    ClaimTypes.Name,
-                    ClaimTypes.Role);
+            var identity = new ClaimsIdentity(principal.Claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
+            var user = new ClaimsPrincipal(identity);
 
-            var user =
-                new ClaimsPrincipal(identity);
+            SetHttpUser(user);
 
-            if (_httpContextAccessor.HttpContext != null)
-                _httpContextAccessor.HttpContext.User = user;
-
-            NotifyAuthenticationStateChanged(
-                Task.FromResult(
-                    new AuthenticationState(user)));
+            NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(user)));
         }
 
         public async Task MarkUserAsLoggedOut()
         {
-            await _jsRuntime.InvokeVoidAsync(
-                "localStorage.removeItem",
-                "authToken");
+            await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", TokenKey);
 
-            if (_httpContextAccessor.HttpContext != null)
-                _httpContextAccessor.HttpContext.User = _anonymous;
+            SetHttpUser(_anonymous);
 
-            NotifyAuthenticationStateChanged(
-                Task.FromResult(
-                    new AuthenticationState(_anonymous)));
+            NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(_anonymous)));
+        }
+
+        private void SetHttpUser(ClaimsPrincipal user)
+        {
+            if (_http.HttpContext != null)
+                _http.HttpContext.User = user;
         }
     }
 }
