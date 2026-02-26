@@ -1,4 +1,4 @@
-NAPOMENA!!!: Pošto kategorije posla moze praviti samo Admin, a Poslodavac dok kreira novi oglas mora da unese kategoriju posla iz padajućeg menija (npr. IT, Ugostiteljstvo), neophodno je uneti test kategorije, ili se pri pokretanju programa prvo registrovati kao Admin i ubaciti par kategorija, kako bi Poslodavac potom mogao da kreira oglase.
+NAPOMENA!!!: Pošto kategorije posla moze praviti samo Admin, a Poslodavac dok kreira novi oglas mora da unese kategoriju posla iz padajućeg menija (npr. IT, Ugostiteljstvo), neophodno je u tabelu Kategorija uneti par test kategorija, ili pri prvom pokretanju programa se prvo registrovati kao Admin i ubaciti par kategorija, kako bi Poslodavac potom mogao da kreira oglase.
 
 CREATE TABLE [dbo].[Korisnik] (
     [IdKorisnika]          INT            IDENTITY (1, 1) NOT NULL,
