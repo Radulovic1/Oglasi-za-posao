@@ -1,5 +1,7 @@
 ﻿@page "/"
 
+@using System
+@using System.Linq
 @using Entities
 @using BusinessLayer.Abstract
 
@@ -11,7 +13,6 @@
 
 <PageTitle>Pocetna</PageTitle>
 
-@* UI: naslov + pozdrav *@
 <h1>Pocetna</h1>
 
 @if (!string.IsNullOrEmpty(errorMessage))
@@ -20,29 +21,37 @@
 }
 else
 {
-    <div class="mb-3">
+    <div class="mb-3 position-relative" style="padding-right: 220px;">
+        <img src="https://img.freepik.com/free-vector/man-search-hiring-job-online-from-laptop_1150-52728.jpg?semt=ais_user_personalization&w=740&q=80"
+             alt="Job search illustration"
+             class="d-none d-lg-block position-absolute top-0 end-0 img-fluid rounded"
+             style="max-width: 200px; height: auto;" />
         @if (current != null && current.IdKorisnika != 0)
         {
-            <h4>Dobrodosao, @current.NazivKorisnika!</h4>
+            <h4>
+                Dobrodošli,
+                <a class="fw-bold text-decoration-none" href="/korisnik/@current.IdKorisnika">
+                    @current.NazivKorisnika
+                </a>!
+            </h4>
         }
         else
         {
             <h4>Dobrodosli!</h4>
         }
 
-        @* UI: brze akcije *@
         <div class="d-flex flex-wrap gap-2 mt-2">
             <button class="btn btn-primary" @onclick="GoOglasi">
                 Listaj oglase
             </button>
 
-            <button class="btn btn-outline-primary" @onclick="GoPrijave">
+            <button class="btn btn-primary" @onclick="GoPrijave">
                 Moje prijave
             </button>
 
             @if (isPoslodavac)
             {
-                <button class="btn btn-outline-secondary" @onclick="GoMojiOglasi">
+                <button class="btn btn-primary" @onclick="GoMojiOglasi">
                     Moji oglasi
                 </button>
             }
@@ -50,7 +59,6 @@ else
     </div>
 
     <div class="row g-3">
-        @* UI: najpopularnije kategorije *@
         <div class="col-12 col-lg-6">
             <div class="card">
                 <div class="card-body">
@@ -71,9 +79,7 @@ else
                                         @k.NazivKategorije
                                     </a>
 
-                                    <span class="badge bg-secondary">
-                                        @k.BrojOglasa
-                                    </span>
+                                    <span class="badge bg-primary">@k.BrojOglasa</span>
                                 </li>
                             }
                         </ul>
@@ -82,7 +88,6 @@ else
             </div>
         </div>
 
-        @* UI: najpopularniji oglasi *@
         <div class="col-12 col-lg-6">
             <div class="card">
                 <div class="card-body">
@@ -103,9 +108,7 @@ else
                                         @o.NazivPozicije
                                     </a>
 
-                                    <span class="badge bg-secondary">
-                                        @o.BrojPrijava
-                                    </span>
+                                    <span class="badge bg-primary">@o.BrojPrijava</span>
                                 </li>
                             }
                         </ul>
@@ -117,14 +120,11 @@ else
 }
 
 @code {
-    // UI: stanje korisnika
     private Korisnik? current;
     private bool isPoslodavac;
 
-    // UI: poruka o gresci
     private string? errorMessage;
 
-    // UI: top liste (max 5)
     private List<TopKategorijaRow> topKategorije = new();
     private List<TopOglasRow> topOglasi = new();
 
@@ -134,16 +134,13 @@ else
         {
             errorMessage = null;
 
-            // Ulogovani korisnik
             current = korisnikBus.GetCurrentUser();
             var role = current?.TipKorisnika ?? "";
             isPoslodavac = string.Equals(role, "Poslodavac", StringComparison.OrdinalIgnoreCase);
 
-            // Ucitavanje podataka
             var kategorije = kategorijaBus.GetKategorije() ?? new List<Kategorija>();
             var oglasi = oglasBus.GetAll() ?? new List<Oglas>();
 
-            // Samo aktivni i neistekli oglasi
             var aktivni = oglasi
                 .Where(o =>
                     o != null &&
@@ -152,7 +149,6 @@ else
                     o.DatumIstekaOglasa > DateTime.Now)
                 .ToList();
 
-            // Top kategorije po broju aktivnih oglasa
             var catCounts = aktivni
                 .GroupBy(o => o.IdKategorijaPosla)
                 .Select(g => new { IdKategorije = g.Key, Broj = g.Count() })
@@ -173,7 +169,6 @@ else
                 })
                 .ToList();
 
-            // Top oglasi po broju prijava (za aktivne + neistekle)
             var oglasRows = new List<TopOglasRow>();
             foreach (var o in aktivni)
             {
@@ -198,12 +193,21 @@ else
         }
     }
 
-    // Navigacija (bez inline string navodnika u atributu)
-    private void GoOglasi() => Navigation.NavigateTo("/oglasi");
-    private void GoPrijave() => Navigation.NavigateTo("/prijave");
-    private void GoMojiOglasi() => Navigation.NavigateTo("/oglasi?moji=1");
+    private void GoOglasi()
+    {
+        Navigation.NavigateTo("/oglasi");
+    }
 
-    // View modeli za prikaz
+    private void GoPrijave()
+    {
+        Navigation.NavigateTo("/prijave");
+    }
+
+    private void GoMojiOglasi()
+    {
+        Navigation.NavigateTo("/oglasi?moji=1");
+    }
+
     private class TopKategorijaRow
     {
         public int IdKategorije { get; set; }

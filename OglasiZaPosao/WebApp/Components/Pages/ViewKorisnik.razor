@@ -66,7 +66,7 @@ else
         @* Akcije su vidljive samo vlasniku profila *@
         @if (korisnikBus.IsCurrentUser(korisnik.IdKorisnika))
         {
-            <button class="btn btn-warning me-2" @onclick="Edit">
+            <button class="btn btn-warning" @onclick="Edit">
                 Izmeni
             </button>
 
