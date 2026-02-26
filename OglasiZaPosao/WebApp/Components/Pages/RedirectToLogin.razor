@@ -4,6 +4,7 @@
 
 @code
 {
+    @* Lifecycle: posle prvog rendera proveri token u localStorage *@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -12,13 +13,13 @@
         {
             var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
             if (!string.IsNullOrWhiteSpace(token))
-                return; // token postoji -> ne redirectuj
+                return;
         }
         catch
         {
-            // JS možda nije spreman -> fallback ide na login
         }
 
+        @* Akcija: ako nema tokena, idi na login *@
         Navigation.NavigateTo("/login", forceLoad: true);
     }
 }

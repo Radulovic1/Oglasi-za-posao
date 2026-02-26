@@ -3,12 +3,15 @@
 @using Entities
 
 @inject IKategorijaBusiness kategorijaBus
+@inject IKorisnikBusiness korisnikBus
 @inject IJSRuntime JS
 
 <PageTitle>Kategorije</PageTitle>
 
+@* UI: naslov *@
 <h1>Kategorije</h1>
 
+@* UI: prikaz greske *@
 @if (!string.IsNullOrEmpty(errorMessage))
 {
     <div class="alert alert-danger">
@@ -16,55 +19,86 @@
     </div>
 }
 
+@* UI: unos nove kategorije (samo admin) + pretraga + velicina strane *@
 <div class="row g-2 align-items-end mb-3">
-    <div class="col-12 col-md-6">
-        <label class="form-label">Nova kategorija</label>
+
+    @* Admin-only: dodavanje kategorije *@
+    @if (isAdmin)
+    {
+        <div class="col-12 col-md-4">
+            <label class="form-label">Nova kategorija</label>
+            <input class="form-control"
+                   placeholder="Naziv kategorije"
+                   @bind="novaKategorijaNaziv" />
+        </div>
+
+        <div class="col-12 col-md-2">
+            <button class="btn btn-primary w-100"
+                    @onclick="AddKategorija">
+                Dodaj
+            </button>
+        </div>
+    }
+
+    <div class="col-12 col-md-4">
+        <label class="form-label">Pretraga</label>
         <input class="form-control"
-               placeholder="Naziv kategorije"
-               @bind="novaKategorijaNaziv" />
+               placeholder="Trazi po nazivu..."
+               @bind="SearchText"
+               @bind:event="oninput" />
     </div>
 
     <div class="col-12 col-md-2">
-        <button class="btn btn-primary w-100"
-                @onclick="AddKategorija">
-            Add
-        </button>
-    </div>
-
-    <div class="col-12 col-md-4 text-muted">
-        Total: @all.Count
+        <label class="form-label">Velicina strane</label>
+        <select class="form-select" @bind="PageSize">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+        </select>
     </div>
 </div>
 
+@* UI: tabela kategorija *@
 <table class="table text-center align-middle">
     <thead>
         <tr>
             <th style="width:80px;">#</th>
-            <th>Naziv kategorije</th>
-            <th style="width:220px;">Akcije</th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("Naziv")'>
+                Naziv kategorije @SortIcon("Naziv")
+            </th>
+
+            @* Admin-only: kolona akcija *@
+            @if (isAdmin)
+            {
+                <th style="width:220px;">Akcije</th>
+            }
         </tr>
     </thead>
 
     <tbody>
-        @if (all.Count == 0)
+        @if (paged.Count == 0)
         {
             <tr>
-                <td colspan="3" class="text-muted">Nema kategorija.</td>
+                <td colspan="@(isAdmin ? 3 : 2)" class="text-muted">Nema rezultata.</td>
             </tr>
         }
         else
         {
-            @for (int i = 0; i < all.Count; i++)
+            @for (int i = 0; i < paged.Count; i++)
             {
-                var item = all[i];
+                var item = paged[i];
+                var index = (currentPage - 1) * PageSize + i + 1;
 
                 <tr>
-                    <td>@(i + 1)</td>
+                    <td>@index</td>
 
                     <td class="text-start">
-                        @if (editingId == item.IdKategorije)
+                        @* Admin-only: edit mode *@
+                        @if (isAdmin && editingId == item.IdKategorije)
                         {
-                            <input class="form-control" @bind="editNaziv" />
+                            <input class="form-control"
+                                   @bind="editNaziv" />
                         }
                         else
                         {
@@ -75,58 +109,165 @@
                         }
                     </td>
 
-                    <td>
-                        @if (editingId == item.IdKategorije)
-                        {
-                            <button class="btn btn-success btn-sm me-2"
-                                    @onclick="() => SaveEdit(item.IdKategorije)">
-                                Save
-                            </button>
+                    @* Admin-only: akcije *@
+                    @if (isAdmin)
+                    {
+                        <td>
+                            @if (editingId == item.IdKategorije)
+                            {
+                                <button class="btn btn-success btn-sm me-2"
+                                        @onclick="() => SaveEdit(item.IdKategorije)">
+                                    Sacuvaj
+                                </button>
 
-                            <button class="btn btn-secondary btn-sm"
-                                    @onclick="CancelEdit">
-                                Cancel
-                            </button>
-                        }
-                        else
-                        {
-                            <button class="btn btn-warning btn-sm me-2"
-                                    @onclick="() => StartEdit(item)">
-                                Edit
-                            </button>
+                                <button class="btn btn-secondary btn-sm"
+                                        @onclick="CancelEdit">
+                                    Odustani
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-warning btn-sm me-2"
+                                        @onclick="() => StartEdit(item)">
+                                    Izmeni
+                                </button>
 
-                            <button class="btn btn-danger btn-sm"
-                                    @onclick="async () => await ConfirmDelete(item.IdKategorije)">
-                                Delete
-                            </button>
-                        }
-                    </td>
+                                <button class="btn btn-danger btn-sm"
+                                        @onclick="async () => await ConfirmDelete(item.IdKategorije)">
+                                    Obrisi
+                                </button>
+                            }
+                        </td>
+                    }
                 </tr>
             }
         }
     </tbody>
 </table>
 
+@* UI: paginacija *@
+<div class="d-flex justify-content-between align-items-center">
+    <div class="text-muted">Ukupno: @filteredCount</div>
+
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(currentPage <= 1)"
+                @onclick="PrevPage">
+            Prethodna
+        </button>
+
+        <span class="text-muted">Strana @currentPage / @totalPages</span>
+
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(currentPage >= totalPages)"
+                @onclick="NextPage">
+            Sledeca
+        </button>
+    </div>
+</div>
+
 @code {
+    @* Auth: admin flag (UI-only) *@
+    private bool isAdmin = false;
+
+    @* Podaci: lista svih i lista za prikaz (paged) *@
     private List<Kategorija> all = new();
+    private List<Kategorija> paged = new();
 
+    @* Stanje: unos i izmena *@
     private string novaKategorijaNaziv = string.Empty;
-
     private int? editingId = null;
     private string editNaziv = string.Empty;
 
+    @* Stanje: poruka o gresci *@
     private string? errorMessage;
 
+    @* Stanje: pretraga, sortiranje, paginacija *@
+    private string searchText = "";
+    private string sortCol = "Naziv";
+    private bool sortAsc = true;
+
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+    private int filteredCount = 0;
+
+    @* UI binding: pretraga *@
+    private string SearchText
+    {
+        get => searchText;
+        set { searchText = value ?? ""; currentPage = 1; Apply(); }
+    }
+
+    @* UI binding: velicina strane *@
+    private int PageSize
+    {
+        get => pageSize;
+        set { pageSize = value; currentPage = 1; Apply(); }
+    }
+
+    @* Lifecycle: ucitaj podatke *@
     protected override void OnInitialized()
     {
+        // UI-only: proveri admin rolu
+        isAdmin = korisnikBus.IsAdmin();
+
+        // Ako nije admin, osiguraj da ne ostane edit state
+        if (!isAdmin)
+            CancelEdit();
+
         LoadData();
     }
 
+    @* Ucitavanje: dovuci kategorije iz business sloja *@
     private void LoadData()
     {
         all = kategorijaBus.GetKategorije();
+        Apply();
     }
 
+    @* Logika: primeni pretragu/sort/paging i napuni paged *@
+    private void Apply()
+    {
+        IEnumerable<Kategorija> q = all;
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
+        {
+            var s = SearchText.Trim().ToLowerInvariant();
+            q = q.Where(x => (x.NazivKategorije ?? "").ToLowerInvariant().Contains(s));
+        }
+
+        q = (sortCol, sortAsc) switch
+        {
+            ("Naziv", true) => q.OrderBy(x => x.NazivKategorije),
+            ("Naziv", false) => q.OrderByDescending(x => x.NazivKategorije),
+            _ => q.OrderBy(x => x.NazivKategorije)
+        };
+
+        filteredCount = q.Count();
+
+        totalPages = Math.Max(1, (int)Math.Ceiling(filteredCount / (double)PageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        paged = q.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+    }
+
+    @* UI: sortiranje po koloni *@
+    private void SetSort(string col)
+    {
+        if (sortCol == col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = true; }
+        Apply();
+    }
+
+    @* UI: ikonica za sortiranje *@
+    private string SortIcon(string col) => sortCol == col ? (sortAsc ? "▲" : "▼") : "";
+
+    @* UI: paginacija dugmad *@
+    private void PrevPage() { if (currentPage > 1) { currentPage--; Apply(); } }
+    private void NextPage() { if (currentPage < totalPages) { currentPage++; Apply(); } }
+
+    @* Akcija: dodaj novu kategoriju *@
     private void AddKategorija()
     {
         if (string.IsNullOrWhiteSpace(novaKategorijaNaziv))
@@ -148,12 +289,9 @@
         {
             errorMessage = ex.Message;
         }
-        catch (Exception ex)
-        {
-            errorMessage = ex.Message;
-        }
     }
 
+    @* Akcija: zapocni izmenu postojece kategorije *@
     private void StartEdit(Kategorija item)
     {
         errorMessage = null;
@@ -161,6 +299,7 @@
         editNaziv = item.NazivKategorije ?? "";
     }
 
+    @* Akcija: sacuvaj izmenu *@
     private void SaveEdit(int id)
     {
         try
@@ -181,23 +320,21 @@
         {
             errorMessage = ex.Message;
         }
-        catch (Exception ex)
-        {
-            errorMessage = ex.Message;
-        }
     }
 
+    @* Akcija: odustani od izmene *@
     private void CancelEdit()
     {
         editingId = null;
         editNaziv = string.Empty;
     }
 
+    @* Akcija: potvrda i brisanje *@
     private async Task ConfirmDelete(int id)
     {
         var confirmed = await JS.InvokeAsync<bool>(
             "confirm",
-            "Da li ste sigurni da želite obrisati kategoriju?"
+            "Da li ste sigurni da zelite da obrisete kategoriju?"
         );
 
         if (!confirmed) return;
@@ -209,10 +346,6 @@
             LoadData();
         }
         catch (UnauthorizedAccessException ex)
-        {
-            errorMessage = ex.Message;
-        }
-        catch (Exception ex)
         {
             errorMessage = ex.Message;
         }

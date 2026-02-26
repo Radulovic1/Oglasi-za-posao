@@ -8,11 +8,15 @@
 @inject IAuthService AuthService
 @inject NavigationManager Navigation
 
+@* UI: kartica za registraciju *@
 <div class="d-flex justify-content-center align-items-center min-vh-100" style="background-color: #f0f2f5;">
     <div class="card shadow-lg border-0 rounded-4 my-5" style="width: 500px;">
         <div class="card-body p-5">
-            <h2 class="text-center mb-4 fw-bold text-success">Create Account</h2>
 
+            @* UI: naslov strane *@
+            <h2 class="text-center mb-4 fw-bold text-success">Kreiranje naloga</h2>
+
+            @* UI: prikaz greske *@
             @if (!string.IsNullOrEmpty(errorMessage))
             {
                 <div class="alert alert-danger" role="alert">
@@ -20,10 +24,11 @@
                 </div>
             }
 
+            @* UI: forma za unos podataka *@
             <EditForm Model="@item" OnValidSubmit="HandleRegister" FormName="registerForm">
                 <DataAnnotationsValidator />
 
-                <!-- Naziv Korisnika -->
+                @* UI: naziv korisnika *@
                 <div class="mb-3">
                     <label class="form-label text-muted">Naziv korisnika</label>
                     <InputText @bind-Value="item.NazivKorisnika"
@@ -31,7 +36,7 @@
                     <ValidationMessage For="@(() => item.NazivKorisnika)" />
                 </div>
 
-                <!-- Email -->
+                @* UI: email *@
                 <div class="mb-3">
                     <label class="form-label text-muted">Email</label>
                     <InputText @bind-Value="item.Email"
@@ -39,25 +44,25 @@
                     <ValidationMessage For="@(() => item.Email)" />
                 </div>
 
-                <!-- Password -->
+                @* UI: lozinka *@
                 <div class="mb-3">
-                    <label class="form-label text-muted">Password</label>
+                    <label class="form-label text-muted">Lozinka</label>
                     <InputText @bind-Value="item.Password"
                                type="password"
                                class="form-control bg-light border-0" />
                     <ValidationMessage For="@(() => item.Password)" />
                 </div>
 
-                <!-- Confirm Password -->
+                @* UI: potvrda lozinke *@
                 <div class="mb-3">
-                    <label class="form-label text-muted">Potvrdi password</label>
+                    <label class="form-label text-muted">Potvrdi lozinku</label>
                     <InputText @bind-Value="item.ConfirmPassword"
                                type="password"
                                class="form-control bg-light border-0" />
                     <ValidationMessage For="@(() => item.ConfirmPassword)" />
                 </div>
 
-                <!-- Tip Korisnika -->
+                @* UI: tip korisnika *@
                 <div class="mb-4">
                     <label class="form-label text-muted">Tip korisnika</label>
 
@@ -72,26 +77,31 @@
                     <ValidationMessage For="@(() => item.TipKorisnika)" />
                 </div>
 
+                @* UI: dugme za registraciju *@
                 <button type="submit"
                         class="btn btn-success w-100 btn-lg rounded-pill fw-bold shadow-sm">
-                    Register
+                    Registruj se
                 </button>
             </EditForm>
 
+            @* UI: link ka prijavi *@
             <div class="text-center mt-4">
-                <span class="text-muted">Already have an account? </span>
-                <a href="login" class="text-decoration-none fw-bold">Login here</a>
+                <span class="text-muted">Vec imate nalog? </span>
+                <a href="login" class="text-decoration-none fw-bold">Prijavite se ovde</a>
             </div>
         </div>
     </div>
 </div>
 
 @code {
+    @* Model: podaci za registraciju *@
     [SupplyParameterFromForm]
     public RegisterRequest item { get; set; } = new();
 
+    @* Stanje: poruka o gresci *@
     private string? errorMessage;
 
+    @* Akcija: registracija i redirekcija na login *@
     private void HandleRegister()
     {
         errorMessage = null;
@@ -104,7 +114,7 @@
         }
         else
         {
-            errorMessage = "Registracija neuspešna. Korisnik ili email već postoje.";
+            errorMessage = "Registracija neuspesna. Korisnik ili email vec postoje.";
         }
     }
 }

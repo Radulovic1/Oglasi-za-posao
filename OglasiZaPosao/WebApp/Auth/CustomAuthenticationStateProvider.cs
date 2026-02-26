@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Components.Authorization;
+﻿using BusinessLayer.Abstract;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.JSInterop;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
 namespace WebApp.Auth
@@ -12,14 +12,19 @@ namespace WebApp.Auth
 
         private readonly IJSRuntime _jsRuntime;
         private readonly IHttpContextAccessor _http;
+        private readonly IJwtService _jwtService;
 
         private readonly ClaimsPrincipal _anonymous =
             new ClaimsPrincipal(new ClaimsIdentity());
 
-        public CustomAuthenticationStateProvider(IJSRuntime jsRuntime, IHttpContextAccessor httpContextAccessor)
+        public CustomAuthenticationStateProvider(
+            IJSRuntime jsRuntime,
+            IHttpContextAccessor httpContextAccessor,
+            IJwtService jwtService)
         {
             _jsRuntime = jsRuntime;
             _http = httpContextAccessor;
+            _jwtService = jwtService;
         }
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
@@ -34,18 +39,18 @@ namespace WebApp.Auth
                     return new AuthenticationState(_anonymous);
                 }
 
-                var handler = new JwtSecurityTokenHandler();
-                var jwt = handler.ReadJwtToken(token);
+                // ✅ REAL JWT validation: signature + issuer + audience + lifetime
+                var principal = _jwtService.ValidateToken(token);
 
-                // Expiry check (ValidTo je u UTC)
-                if (jwt.ValidTo != DateTime.MinValue && jwt.ValidTo <= DateTime.UtcNow)
+                if (principal == null || principal.Identity == null || !principal.Identity.IsAuthenticated)
                 {
                     await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", TokenKey);
                     SetHttpUser(_anonymous);
                     return new AuthenticationState(_anonymous);
                 }
 
-                var identity = new ClaimsIdentity(jwt.Claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
+                // Ensure Name/Role claim types behave consistently
+                var identity = new ClaimsIdentity(principal.Claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
                 var user = new ClaimsPrincipal(identity);
 
                 SetHttpUser(user);
@@ -60,12 +65,20 @@ namespace WebApp.Auth
 
         public async Task MarkUserAsAuthenticated(string token)
         {
+            // Optional but good: validate before accepting token
+            var principal = _jwtService.ValidateToken(token);
+            if (principal == null || principal.Identity == null || !principal.Identity.IsAuthenticated)
+            {
+                // Don't store bad token
+                await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", TokenKey);
+                SetHttpUser(_anonymous);
+                NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(_anonymous)));
+                return;
+            }
+
             await _jsRuntime.InvokeVoidAsync("localStorage.setItem", TokenKey, token);
 
-            var handler = new JwtSecurityTokenHandler();
-            var jwt = handler.ReadJwtToken(token);
-
-            var identity = new ClaimsIdentity(jwt.Claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
+            var identity = new ClaimsIdentity(principal.Claims, "jwt", ClaimTypes.Name, ClaimTypes.Role);
             var user = new ClaimsPrincipal(identity);
 
             SetHttpUser(user);

@@ -8,8 +8,10 @@
 
 <PageTitle>Korisnik</PageTitle>
 
+@* Prikaz profila korisnika *@
 <h1>Profil korisnika</h1>
 
+@* Prikaz greske (ako postoji) *@
 @if (!string.IsNullOrEmpty(errorMessage))
 {
     <div class="alert alert-danger">
@@ -17,9 +19,10 @@
     </div>
 }
 
+@* Ucitavanje podataka *@
 @if (korisnik == null)
 {
-    <p>Loading...</p>
+    <p>Ucitavanje...</p>
 }
 else
 {
@@ -51,7 +54,7 @@ else
         </div>
 
         <div class="mb-3">
-            <label><b>Veštine:</b></label><br />
+            <label><b>Vestine:</b></label><br />
             @korisnik.VestineKorisnika
         </div>
 
@@ -60,14 +63,15 @@ else
             @korisnik.DatumRegistracije.ToString("dd.MM.yyyy")
         </div>
 
+        @* Akcije su vidljive samo vlasniku profila *@
         @if (korisnikBus.IsCurrentUser(korisnik.IdKorisnika))
         {
-            <button class="btn btn-warning me-2" @onclick="Edit">
-                Edit
+            <button class="btn btn-warning" @onclick="Edit">
+                Izmeni
             </button>
 
             <button class="btn btn-danger" @onclick="Delete">
-                Delete
+                Obrisi
             </button>
         }
 
@@ -75,34 +79,39 @@ else
 }
 
 @code {
-
+    // ID korisnika iz rute
     [Parameter]
     public int id { get; set; }
 
+    // Podaci profila i poruka o gresci
     private Korisnik? korisnik;
     private string? errorMessage;
 
+    // Inicijalno ucitavanje
     protected override void OnInitialized()
     {
         Load();
     }
 
+    // Ucitava korisnika iz baze
     private void Load()
     {
         korisnik = korisnikBus.GetById(id);
 
         if (korisnik == null || korisnik.IdKorisnika == 0)
-            errorMessage = "Korisnik nije pronađen.";
+            errorMessage = "Korisnik nije pronadjen.";
     }
 
+    // Navigacija na izmenu profila
     private void Edit()
     {
         Navigation.NavigateTo($"/editkorisnik/{id}");
     }
 
+    // Brisanje naloga uz potvrdu
     private async Task Delete()
     {
-        var confirm = await JS.InvokeAsync<bool>("confirm", "Da li ste sigurni da želite obrisati nalog?");
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Da li ste sigurni da zelite da obrisete nalog?");
         if (!confirm) return;
 
         try

@@ -9,10 +9,11 @@
 @inject IKorisnikBusiness korisnikBus
 @inject NavigationManager Navigation
 
-<PageTitle>Edit oglas</PageTitle>
+<PageTitle>Izmena oglasa</PageTitle>
 
-<h1>Edit oglas</h1>
+<h1>Izmena oglasa</h1>
 
+@* Poruke o gresci / info *@
 @if (!string.IsNullOrEmpty(loadError))
 {
     <div class="alert alert-danger">@loadError</div>
@@ -22,43 +23,53 @@ else if (!string.IsNullOrEmpty(infoMessage))
     <div class="alert alert-warning">@infoMessage</div>
 }
 
+@* Ucitavanje ili prikaz forme *@
 @if (isLoading)
 {
-    <p>Loading...</p>
+    <p>Ucitavanje...</p>
 }
 else if (model == null)
 {
-    <div class="alert alert-danger">Oglas nije pronađen.</div>
+    <div class="alert alert-danger">Oglas nije pronadjen.</div>
 }
 else
 {
+    @* Info kada je oglas zakljucan (Zatvoren) *@
+    @if (isLocked)
+    {
+        <div class="alert alert-info">
+            Oglas je <b>Zatvoren</b>. Mozete menjati samo <b>Status</b> (npr. vratiti na Aktivan).
+        </div>
+    }
+
+    @* Forma za izmenu oglasa *@
     <EditForm Model="model" OnValidSubmit="Save">
         <DataAnnotationsValidator />
         <ValidationSummary />
 
         <div class="mb-3">
             <label>Naziv pozicije</label>
-            <InputText class="form-control" @bind-Value="model.NazivPozicije" />
+            <InputText class="form-control" @bind-Value="model.NazivPozicije" disabled="@isLocked" />
         </div>
 
         <div class="mb-3">
             <label>Opis posla</label>
-            <InputTextArea class="form-control" @bind-Value="model.OpisPosla" />
+            <InputTextArea class="form-control" @bind-Value="model.OpisPosla" disabled="@isLocked" />
         </div>
 
         <div class="mb-3">
             <label>Datum isteka</label>
-            <InputDate class="form-control" @bind-Value="model.DatumIstekaOglasa" />
+            <InputDate class="form-control" @bind-Value="model.DatumIstekaOglasa" disabled="@isLocked" />
         </div>
 
         <div class="mb-3">
             <label>Plata (RSD)</label>
-            <InputNumber class="form-control" @bind-Value="model.Plata" />
+            <InputNumber class="form-control" @bind-Value="model.Plata" disabled="@isLocked" />
         </div>
 
         <div class="mb-3">
             <label>Kategorija</label>
-            <InputSelect class="form-control" @bind-Value="model.IdKategorijaPosla">
+            <InputSelect class="form-control" @bind-Value="model.IdKategorijaPosla" disabled="@isLocked">
                 <option value="0">-- Izaberite kategoriju --</option>
                 @foreach (var k in kategorije)
                 {
@@ -75,39 +86,48 @@ else
             </InputSelect>
         </div>
 
+        @* Poruka o gresci pri cuvanju *@
         @if (!string.IsNullOrEmpty(saveError))
         {
             <div class="alert alert-danger">@saveError</div>
         }
 
-        <button class="btn btn-success" disabled="@(!canSave)">Save</button>
+        <button class="btn btn-success" disabled="@(!canSave)">Sacuvaj</button>
 
         <button type="button" class="btn btn-secondary ms-2" @onclick="Cancel">
-            Cancel
+            Otkazi
         </button>
     </EditForm>
 }
 
 @code {
+    // ID oglasa iz rute
     [Parameter] public int id { get; set; }
 
+    // Stanje ucitavanja i poruke
     private bool isLoading = true;
-
     private string? loadError;
     private string? saveError;
     private string? infoMessage;
 
+    // Pomocni podaci za padajucu listu kategorija
     private List<Kategorija> kategorije = new();
 
+    // Model forme
     private EditModel? model;
 
+    // Podaci o trenutnom korisniku i dozvolama
     private int currentUserId;
     private string currentUserRole = "";
     private bool isAdmin = false;
     private bool isSuspended = false;
-
     private bool canSave = false;
 
+    // Zakljucavanje forme kada je status "Zatvoren"
+    private bool isLocked => model != null &&
+        string.Equals(model.StatusOglasa, "Zatvoren", StringComparison.OrdinalIgnoreCase);
+
+    // Ucitavanje oglasa, kategorija i provera dozvola
     protected override void OnInitialized()
     {
         try
@@ -123,7 +143,7 @@ else
             var oglas = oglasBus.GetById(id);
             if (oglas == null || oglas.IdOglasa == 0)
             {
-                loadError = "Oglas nije pronađen.";
+                loadError = "Oglas nije pronadjen.";
                 return;
             }
 
@@ -149,7 +169,7 @@ else
             {
                 if (isSuspended)
                 {
-                    infoMessage = "Suspendovan korisnik ne može mijenjati oglas (ali može brisati).";
+                    infoMessage = "Suspendovan korisnik ne moze menjati oglas (ali moze brisati).";
                     canSave = false;
                 }
                 else
@@ -159,13 +179,13 @@ else
             }
             else
             {
-                infoMessage = "Nemate dozvolu da mijenjate ovaj oglas.";
+                infoMessage = "Nemate dozvolu da menjate ovaj oglas.";
                 canSave = false;
             }
         }
         catch
         {
-            loadError = "Greška pri učitavanju oglasa.";
+            loadError = "Greska pri ucitavanju oglasa.";
         }
         finally
         {
@@ -173,6 +193,7 @@ else
         }
     }
 
+    // Cuvanje izmena oglasa
     private void Save()
     {
         saveError = null;
@@ -186,7 +207,7 @@ else
         if (model == null)
             return;
 
-        if (model.IdKategorijaPosla <= 0)
+        if (!isLocked && model.IdKategorijaPosla <= 0)
         {
             saveError = "Morate izabrati kategoriju.";
             return;
@@ -219,11 +240,13 @@ else
         }
     }
 
+    // Povratak na detalje oglasa bez cuvanja
     private void Cancel()
     {
         Navigation.NavigateTo($"/oglas/{id}");
     }
 
+    // Model za validaciju forme
     public class EditModel
     {
         [Required(ErrorMessage = "Naziv pozicije je obavezan")]
@@ -235,7 +258,7 @@ else
         [Required(ErrorMessage = "Datum isteka je obavezan")]
         public DateTime DatumIstekaOglasa { get; set; }
 
-        [Range(0.01, double.MaxValue, ErrorMessage = "Plata mora biti veća od 0.")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Plata mora biti veca od 0.")]
         public decimal Plata { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "Morate izabrati kategoriju.")]
