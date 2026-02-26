@@ -1,4 +1,6 @@
-﻿using BusinessLayer.Impl;
+﻿using System;
+using System.Collections.Generic;
+using BusinessLayer.Impl;
 using DAL.Abstract;
 using Entities;
 using Moq;
@@ -23,12 +25,15 @@ namespace UnitTest
             );
         }
 
-        #region AddOglas
-
-        [Fact]
-        public void AddOglas_Poslodavac_Validno_PozivaAdd_I_PodesiStatusIPoslodavca()
+        private void SetupUser(int id = 5, bool suspendovan = false)
         {
-            var oglas = new Oglas
+            _korisnikRepoMock.Setup(x => x.Get(id))
+                .Returns(new Korisnik { IdKorisnika = id, Suspendovan = suspendovan });
+        }
+
+        private Oglas ValidOglas()
+        {
+            return new Oglas
             {
                 NazivPozicije = "Dev",
                 OpisPosla = "Opis",
@@ -36,31 +41,39 @@ namespace UnitTest
                 Plata = 1000,
                 IdKategorijaPosla = 1
             };
+        }
 
-            _oglasRepoMock.Setup(x => x.Add(It.IsAny<Oglas>())).Returns(true);
+        #region AddOglas
 
-            var result = _oglasBusiness.AddOglas(oglas, currentUserId: 5, currentUserRole: "Poslodavac");
+        [Fact]
+        public void AddOglas_KorisnikNePostoji_BacaUnauthorized_I_NePozivaAdd()
+        {
+            _korisnikRepoMock.Setup(x => x.Get(5)).Returns(new Korisnik());
 
-            Assert.True(result);
-            Assert.Equal(5, oglas.IdPoslodavca);
-            Assert.Equal("Aktivan", oglas.StatusOglasa);
-            _oglasRepoMock.Verify(x => x.Add(oglas), Times.Once);
+            Assert.Throws<UnauthorizedAccessException>(() =>
+                _oglasBusiness.AddOglas(ValidOglas(), 5, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
+        }
+
+        [Fact]
+        public void AddOglas_KorisnikSuspendovan_BacaUnauthorized_I_NePozivaAdd()
+        {
+            SetupUser(5, suspendovan: true);
+
+            Assert.Throws<UnauthorizedAccessException>(() =>
+                _oglasBusiness.AddOglas(ValidOglas(), 5, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
         }
 
         [Fact]
         public void AddOglas_NijePoslodavac_BacaUnauthorized_I_NePozivaAdd()
         {
-            var oglas = new Oglas
-            {
-                NazivPozicije = "Dev",
-                OpisPosla = "Opis",
-                DatumIstekaOglasa = DateTime.Now.AddDays(10),
-                Plata = 1000
-            };
+            SetupUser(5, suspendovan: false);
 
             Assert.Throws<UnauthorizedAccessException>(() =>
-                _oglasBusiness.AddOglas(oglas, 5, "Kandidat")
-            );
+                _oglasBusiness.AddOglas(ValidOglas(), 5, "Kandidat"));
 
             _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
         }
@@ -68,17 +81,13 @@ namespace UnitTest
         [Fact]
         public void AddOglas_DatumIstekaNijeUBuducnosti_BacaException_I_NePozivaAdd()
         {
-            var oglas = new Oglas
-            {
-                NazivPozicije = "Dev",
-                OpisPosla = "Opis",
-                DatumIstekaOglasa = DateTime.Now.AddDays(-1),
-                Plata = 1000
-            };
+            SetupUser(5, suspendovan: false);
+
+            var oglas = ValidOglas();
+            oglas.DatumIstekaOglasa = DateTime.Now.AddDays(-1);
 
             Assert.Throws<Exception>(() =>
-                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac")
-            );
+                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac"));
 
             _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
         }
@@ -86,17 +95,13 @@ namespace UnitTest
         [Fact]
         public void AddOglas_PrazanNaziv_BacaException_I_NePozivaAdd()
         {
-            var oglas = new Oglas
-            {
-                NazivPozicije = "   ",
-                OpisPosla = "Opis",
-                DatumIstekaOglasa = DateTime.Now.AddDays(10),
-                Plata = 1000
-            };
+            SetupUser(5, suspendovan: false);
+
+            var oglas = ValidOglas();
+            oglas.NazivPozicije = "   ";
 
             Assert.Throws<Exception>(() =>
-                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac")
-            );
+                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac"));
 
             _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
         }
@@ -104,17 +109,13 @@ namespace UnitTest
         [Fact]
         public void AddOglas_PrazanOpis_BacaException_I_NePozivaAdd()
         {
-            var oglas = new Oglas
-            {
-                NazivPozicije = "Dev",
-                OpisPosla = "",
-                DatumIstekaOglasa = DateTime.Now.AddDays(10),
-                Plata = 1000
-            };
+            SetupUser(5, suspendovan: false);
+
+            var oglas = ValidOglas();
+            oglas.OpisPosla = "";
 
             Assert.Throws<Exception>(() =>
-                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac")
-            );
+                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac"));
 
             _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
         }
@@ -122,19 +123,46 @@ namespace UnitTest
         [Fact]
         public void AddOglas_PlataManjaIliJednakaNuli_BacaException_I_NePozivaAdd()
         {
-            var oglas = new Oglas
-            {
-                NazivPozicije = "Dev",
-                OpisPosla = "Opis",
-                DatumIstekaOglasa = DateTime.Now.AddDays(10),
-                Plata = 0
-            };
+            SetupUser(5, suspendovan: false);
+
+            var oglas = ValidOglas();
+            oglas.Plata = 0;
 
             Assert.Throws<Exception>(() =>
-                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac")
-            );
+                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac"));
 
             _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
+        }
+
+        [Fact]
+        public void AddOglas_NijeIzabranaKategorija_BacaException_I_NePozivaAdd()
+        {
+            SetupUser(5, suspendovan: false);
+
+            var oglas = ValidOglas();
+            oglas.IdKategorijaPosla = 0;
+
+            Assert.Throws<Exception>(() =>
+                _oglasBusiness.AddOglas(oglas, 5, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Add(It.IsAny<Oglas>()), Times.Never);
+        }
+
+        [Fact]
+        public void AddOglas_Poslodavac_Validno_PozivaAdd_I_PodesiStatusIPoslodavca()
+        {
+            SetupUser(5, suspendovan: false);
+
+            var oglas = ValidOglas();
+
+            _oglasRepoMock.Setup(x => x.Add(It.IsAny<Oglas>())).Returns(true);
+
+            var result = _oglasBusiness.AddOglas(oglas, 5, "Poslodavac");
+
+            Assert.True(result);
+            Assert.Equal(5, oglas.IdPoslodavca);
+            Assert.Equal("Aktivan", oglas.StatusOglasa);
+            _oglasRepoMock.Verify(x => x.Add(oglas), Times.Once);
         }
 
         #endregion
@@ -142,10 +170,59 @@ namespace UnitTest
         #region UpdateOglas
 
         [Fact]
+        public void UpdateOglas_KorisnikNePostoji_BacaUnauthorized_I_NePozivaUpdate()
+        {
+            _korisnikRepoMock.Setup(x => x.Get(5)).Returns(new Korisnik());
+
+            Assert.Throws<UnauthorizedAccessException>(() =>
+                _oglasBusiness.UpdateOglas(new Oglas { IdOglasa = 10 }, 5, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Update(It.IsAny<Oglas>()), Times.Never);
+        }
+
+        [Fact]
+        public void UpdateOglas_KorisnikSuspendovan_BacaUnauthorized_I_NePozivaUpdate()
+        {
+            SetupUser(5, suspendovan: true);
+
+            Assert.Throws<UnauthorizedAccessException>(() =>
+                _oglasBusiness.UpdateOglas(new Oglas { IdOglasa = 10 }, 5, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Update(It.IsAny<Oglas>()), Times.Never);
+        }
+
+        [Fact]
+        public void UpdateOglas_OglasNePostoji_BacaException_I_NePozivaUpdate()
+        {
+            SetupUser(5, suspendovan: false);
+
+            _oglasRepoMock.Setup(x => x.Get(999)).Returns(new Oglas()); // IdOglasa == 0
+
+            Assert.Throws<Exception>(() =>
+                _oglasBusiness.UpdateOglas(new Oglas { IdOglasa = 999 }, 5, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Update(It.IsAny<Oglas>()), Times.Never);
+        }
+
+        [Fact]
+        public void UpdateOglas_NijeVlasnikIliNijePoslodavac_BacaUnauthorized_I_NePozivaUpdate()
+        {
+            SetupUser(6, suspendovan: false);
+
+            _oglasRepoMock.Setup(x => x.Get(10)).Returns(new Oglas { IdOglasa = 10, IdPoslodavca = 5 });
+
+            Assert.Throws<UnauthorizedAccessException>(() =>
+                _oglasBusiness.UpdateOglas(new Oglas { IdOglasa = 10 }, 6, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Update(It.IsAny<Oglas>()), Times.Never);
+        }
+
+        [Fact]
         public void UpdateOglas_VlasnikPoslodavac_PozivaUpdate()
         {
-            var existing = new Oglas { IdOglasa = 10, IdPoslodavca = 5, StatusOglasa = "Aktivan" };
-            _oglasRepoMock.Setup(x => x.Get(10)).Returns(existing);
+            SetupUser(5, suspendovan: false);
+
+            _oglasRepoMock.Setup(x => x.Get(10)).Returns(new Oglas { IdOglasa = 10, IdPoslodavca = 5 });
             _oglasRepoMock.Setup(x => x.Update(It.IsAny<Oglas>())).Returns(true);
 
             var updated = new Oglas
@@ -160,39 +237,10 @@ namespace UnitTest
                 IdKategorijaPosla = 2
             };
 
-            var result = _oglasBusiness.UpdateOglas(updated, currentUserId: 5, currentUserRole: "Poslodavac");
+            var result = _oglasBusiness.UpdateOglas(updated, 5, "Poslodavac");
 
             Assert.True(result);
             _oglasRepoMock.Verify(x => x.Update(updated), Times.Once);
-        }
-
-        [Fact]
-        public void UpdateOglas_OglasNePostoji_BacaException_I_NePozivaUpdate()
-        {
-            _oglasRepoMock.Setup(x => x.Get(999)).Returns(new Oglas()); // IdOglasa == 0
-
-            var updated = new Oglas { IdOglasa = 999 };
-
-            Assert.Throws<Exception>(() =>
-                _oglasBusiness.UpdateOglas(updated, 5, "Poslodavac")
-            );
-
-            _oglasRepoMock.Verify(x => x.Update(It.IsAny<Oglas>()), Times.Never);
-        }
-
-        [Fact]
-        public void UpdateOglas_NijeVlasnikIliNijePoslodavac_BacaUnauthorized_I_NePozivaUpdate()
-        {
-            var existing = new Oglas { IdOglasa = 10, IdPoslodavca = 5 };
-            _oglasRepoMock.Setup(x => x.Get(10)).Returns(existing);
-
-            var updated = new Oglas { IdOglasa = 10 };
-
-            Assert.Throws<UnauthorizedAccessException>(() =>
-                _oglasBusiness.UpdateOglas(updated, currentUserId: 6, currentUserRole: "Poslodavac")
-            );
-
-            _oglasRepoMock.Verify(x => x.Update(It.IsAny<Oglas>()), Times.Never);
         }
 
         #endregion
@@ -200,41 +248,49 @@ namespace UnitTest
         #region DeleteOglas
 
         [Fact]
+        public void DeleteOglas_OglasNePostoji_BacaException_I_NePozivaDelete()
+        {
+            _oglasRepoMock.Setup(x => x.Get(999)).Returns(new Oglas()); // IdOglasa == 0
+
+            Assert.Throws<Exception>(() =>
+                _oglasBusiness.DeleteOglas(999, 5, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Never);
+        }
+
+        [Fact]
+        public void DeleteOglas_NijeVlasnikINijeAdmin_BacaUnauthorized_I_NePozivaDelete()
+        {
+            _oglasRepoMock.Setup(x => x.Get(10)).Returns(new Oglas { IdOglasa = 10, IdPoslodavca = 5 });
+
+            Assert.Throws<UnauthorizedAccessException>(() =>
+                _oglasBusiness.DeleteOglas(10, 6, "Poslodavac"));
+
+            _oglasRepoMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Never);
+        }
+
+        [Fact]
         public void DeleteOglas_VlasnikPoslodavac_PozivaDelete()
         {
-            var existing = new Oglas { IdOglasa = 10, IdPoslodavca = 5 };
-            _oglasRepoMock.Setup(x => x.Get(10)).Returns(existing);
+            _oglasRepoMock.Setup(x => x.Get(10)).Returns(new Oglas { IdOglasa = 10, IdPoslodavca = 5 });
             _oglasRepoMock.Setup(x => x.Delete(10)).Returns(true);
 
-            var result = _oglasBusiness.DeleteOglas(10, currentUserId: 5, currentUserRole: "Poslodavac");
+            var result = _oglasBusiness.DeleteOglas(10, 5, "Poslodavac");
 
             Assert.True(result);
             _oglasRepoMock.Verify(x => x.Delete(10), Times.Once);
         }
 
         [Fact]
-        public void DeleteOglas_OglasNePostoji_BacaException_I_NePozivaDelete()
+        public void DeleteOglas_Admin_PozivaDelete()
         {
-            _oglasRepoMock.Setup(x => x.Get(999)).Returns(new Oglas()); // IdOglasa == 0
+            _oglasRepoMock.Setup(x => x.Get(10)).Returns(new Oglas { IdOglasa = 10, IdPoslodavca = 5 });
+            _oglasRepoMock.Setup(x => x.Delete(10)).Returns(true);
 
-            Assert.Throws<Exception>(() =>
-                _oglasBusiness.DeleteOglas(999, 5, "Poslodavac")
-            );
+            var result = _oglasBusiness.DeleteOglas(10, 999, "Admin");
 
-            _oglasRepoMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Never);
-        }
-
-        [Fact]
-        public void DeleteOglas_NijeVlasnikIliNijePoslodavac_BacaUnauthorized_I_NePozivaDelete()
-        {
-            var existing = new Oglas { IdOglasa = 10, IdPoslodavca = 5 };
-            _oglasRepoMock.Setup(x => x.Get(10)).Returns(existing);
-
-            Assert.Throws<UnauthorizedAccessException>(() =>
-                _oglasBusiness.DeleteOglas(10, currentUserId: 6, currentUserRole: "Poslodavac")
-            );
-
-            _oglasRepoMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Never);
+            Assert.True(result);
+            _oglasRepoMock.Verify(x => x.Delete(10), Times.Once);
         }
 
         #endregion

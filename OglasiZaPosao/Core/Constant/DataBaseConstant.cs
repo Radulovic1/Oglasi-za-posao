@@ -8,6 +8,6 @@ namespace Core.Constant
 {
     public class DataBaseConstant
     {
-        public const string ConnectionString = "Data Source=(localdb)\\ProjectModels;Initial Catalog=OglasiDB;";
+        public const string ConnectionString = "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=OglasiDB";
     }
 }

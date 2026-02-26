@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\DAL\\DAL.csproj": {}
+    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\DAL.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Core\\Core.csproj": {
+    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Core\\Core.csproj",
+        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj",
         "projectName": "Core",
-        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Core\\Core.csproj",
+        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj",
         "packagesPath": "C:\\Users\\Hp ProBook\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Core\\obj\\",
+        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -70,14 +70,14 @@
         }
       }
     },
-    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\DAL\\DAL.csproj": {
+    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\DAL.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\DAL\\DAL.csproj",
+        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\DAL.csproj",
         "projectName": "DAL",
-        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\DAL\\DAL.csproj",
+        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\DAL.csproj",
         "packagesPath": "C:\\Users\\Hp ProBook\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\DAL\\obj\\",
+        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -99,11 +99,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Core\\Core.csproj": {
-                "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Core\\Core.csproj"
+              "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj": {
+                "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj"
               },
-              "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Entities\\Entities.csproj": {
-                "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Entities\\Entities.csproj"
+              "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\Entities.csproj": {
+                "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\Entities.csproj"
               }
             }
           }
@@ -149,14 +149,14 @@
         }
       }
     },
-    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Entities\\Entities.csproj": {
+    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\Entities.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Entities\\Entities.csproj",
+        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\Entities.csproj",
         "projectName": "Entities",
-        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Entities\\Entities.csproj",
+        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\Entities.csproj",
         "packagesPath": "C:\\Users\\Hp ProBook\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\Entities\\obj\\",
+        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

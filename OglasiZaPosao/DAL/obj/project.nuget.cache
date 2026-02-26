@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "Qd89zmmnWw4=",
+  "dgSpecHash": "QunMk67yw8c=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-nikola-radulovic-DAL\\OglasiZaPosao\\DAL\\DAL.csproj",
+  "projectFilePath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\DAL.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Hp ProBook\\.nuget\\packages\\azure.core\\1.47.1\\azure.core.1.47.1.nupkg.sha512",
     "C:\\Users\\Hp ProBook\\.nuget\\packages\\azure.identity\\1.14.2\\azure.identity.1.14.2.nupkg.sha512",
