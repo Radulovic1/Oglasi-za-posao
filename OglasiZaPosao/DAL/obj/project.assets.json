@@ -1636,11 +1636,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\DAL.csproj",
+      "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\DAL\\DAL.csproj",
       "projectName": "DAL",
-      "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\DAL.csproj",
+      "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\DAL\\DAL.csproj",
       "packagesPath": "C:\\Users\\Hp ProBook\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\DAL\\obj\\",
+      "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\DAL\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -1662,11 +1662,11 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj": {
-              "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj"
+            "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Core\\Core.csproj": {
+              "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Core\\Core.csproj"
             },
-            "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\Entities.csproj": {
-              "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Entities\\Entities.csproj"
+            "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Entities\\Entities.csproj": {
+              "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Entities\\Entities.csproj"
             }
           }
         }

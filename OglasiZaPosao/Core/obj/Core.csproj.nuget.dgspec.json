@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj": {}
+    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Core\\Core.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj": {
+    "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Core\\Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj",
+        "projectUniqueName": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Core\\Core.csproj",
         "projectName": "Core",
-        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\Core.csproj",
+        "projectPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Core\\Core.csproj",
         "packagesPath": "C:\\Users\\Hp ProBook\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-main\\OglasiZaPosao\\Core\\obj\\",
+        "outputPath": "C:\\Users\\Hp ProBook\\Desktop\\Oglasi-za-posao-maina\\OglasiZaPosao\\Core\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

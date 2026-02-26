@@ -177,7 +177,7 @@ namespace BusinessLayer.Impl
             if (!string.IsNullOrWhiteSpace(newPassword))
             {
                 if (newPassword.Length < 6)
-                    throw new Exception("Password mora imati najmanje 6 karaktera.");
+                    throw new Exception("Lozinka mora imati najmanje 6 karaktera.");
 
                 // BCrypt hashovanje lozinke (ne cuvamo plain text)
                 existing.LozinkaHashKorisnika =

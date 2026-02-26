@@ -12,7 +12,7 @@ namespace Entities.DTOs
         [Required(ErrorMessage = "Username je obavezan")]
         public string Username { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Password je obavezan")]
+        [Required(ErrorMessage = "Lozinka je obavezna")]
         public string Password { get; set; } = string.Empty;
     }
 }
