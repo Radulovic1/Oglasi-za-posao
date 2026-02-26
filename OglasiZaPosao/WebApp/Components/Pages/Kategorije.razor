@@ -1,0 +1,308 @@
+﻿@page "/kategorije"
+@using BusinessLayer.Abstract
+@using Entities
+
+@inject IKategorijaBusiness kategorijaBus
+@inject IJSRuntime JS
+
+<PageTitle>Kategorije</PageTitle>
+
+<h1>Kategorije</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+
+<div class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-4">
+        <label class="form-label">Nova kategorija</label>
+        <input class="form-control"
+               placeholder="Naziv kategorije"
+               @bind="novaKategorijaNaziv" />
+    </div>
+
+    <div class="col-12 col-md-2">
+        <button class="btn btn-primary w-100"
+                @onclick="AddKategorija">
+            Add
+        </button>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label class="form-label">Search</label>
+        <input class="form-control"
+               placeholder="Traži po nazivu..."
+               @bind="SearchText"
+               @bind:event="oninput" />
+    </div>
+
+    <div class="col-12 col-md-2">
+        <label class="form-label">Page size</label>
+        <select class="form-select" @bind="PageSize">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+        </select>
+    </div>
+</div>
+
+<table class="table text-center align-middle">
+    <thead>
+        <tr>
+            <th style="width:80px;">#</th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("Naziv")'>
+                Naziv kategorije @SortIcon("Naziv")
+            </th>
+
+            <th style="width:220px;">Akcije</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (paged.Count == 0)
+        {
+            <tr>
+                <td colspan="3" class="text-muted">Nema rezultata.</td>
+            </tr>
+        }
+        else
+        {
+            @for (int i = 0; i < paged.Count; i++)
+            {
+                var item = paged[i];
+                var index = (currentPage - 1) * PageSize + i + 1;
+
+                <tr>
+                    <td>@index</td>
+
+                    <td class="text-start">
+                        @if (editingId == item.IdKategorije)
+                        {
+                            <input class="form-control"
+                                   @bind="editNaziv" />
+                        }
+                        else
+                        {
+                            <a class="text-decoration-none fw-bold"
+                               href="/oglasi?kategorijaId=@item.IdKategorije">
+                                @item.NazivKategorije
+                            </a>
+                        }
+                    </td>
+
+                    <td>
+                        @if (editingId == item.IdKategorije)
+                        {
+                            <button class="btn btn-success btn-sm me-2"
+                                    @onclick="() => SaveEdit(item.IdKategorije)">
+                                Save
+                            </button>
+
+                            <button class="btn btn-secondary btn-sm"
+                                    @onclick="CancelEdit">
+                                Cancel
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-warning btn-sm me-2"
+                                    @onclick="() => StartEdit(item)">
+                                Edit
+                            </button>
+
+                            <button class="btn btn-danger btn-sm"
+                                    @onclick="async () => await ConfirmDelete(item.IdKategorije)">
+                                Delete
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between align-items-center">
+    <div class="text-muted">Total: @filteredCount</div>
+
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(currentPage <= 1)"
+                @onclick="PrevPage">
+            Prev
+        </button>
+
+        <span class="text-muted">Strana @currentPage / @totalPages</span>
+
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(currentPage >= totalPages)"
+                @onclick="NextPage">
+            Next
+        </button>
+    </div>
+</div>
+
+@code {
+    private List<Kategorija> all = new();
+    private List<Kategorija> paged = new();
+
+    private string novaKategorijaNaziv = string.Empty;
+
+    private int? editingId = null;
+    private string editNaziv = string.Empty;
+
+    private string? errorMessage;
+
+    // search/sort/paging
+    private string searchText = "";
+    private string sortCol = "Naziv";
+    private bool sortAsc = true;
+
+    private int currentPage = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+    private int filteredCount = 0;
+
+    private string SearchText
+    {
+        get => searchText;
+        set { searchText = value ?? ""; currentPage = 1; Apply(); }
+    }
+
+    private int PageSize
+    {
+        get => pageSize;
+        set { pageSize = value; currentPage = 1; Apply(); }
+    }
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        all = kategorijaBus.GetKategorije();
+        Apply();
+    }
+
+    private void Apply()
+    {
+        IEnumerable<Kategorija> q = all;
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
+        {
+            var s = SearchText.Trim().ToLower();
+            q = q.Where(x => (x.NazivKategorije ?? "").ToLower().Contains(s));
+        }
+
+        q = (sortCol, sortAsc) switch
+        {
+            ("Naziv", true) => q.OrderBy(x => x.NazivKategorije),
+            ("Naziv", false) => q.OrderByDescending(x => x.NazivKategorije),
+            _ => q.OrderBy(x => x.NazivKategorije)
+        };
+
+        filteredCount = q.Count();
+
+        totalPages = Math.Max(1, (int)Math.Ceiling(filteredCount / (double)PageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        paged = q.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+    }
+
+    private void SetSort(string col)
+    {
+        if (sortCol == col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = true; }
+        Apply();
+    }
+
+    private string SortIcon(string col) => sortCol == col ? (sortAsc ? "▲" : "▼") : "";
+
+    private void PrevPage() { if (currentPage > 1) { currentPage--; Apply(); } }
+    private void NextPage() { if (currentPage < totalPages) { currentPage++; Apply(); } }
+
+    private void AddKategorija()
+    {
+        if (string.IsNullOrWhiteSpace(novaKategorijaNaziv))
+            return;
+
+        try
+        {
+            errorMessage = null;
+
+            kategorijaBus.AddKategorija(new Kategorija
+            {
+                NazivKategorije = novaKategorijaNaziv
+            });
+
+            novaKategorijaNaziv = string.Empty;
+            LoadData();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void StartEdit(Kategorija item)
+    {
+        errorMessage = null;
+        editingId = item.IdKategorije;
+        editNaziv = item.NazivKategorije ?? "";
+    }
+
+    private void SaveEdit(int id)
+    {
+        try
+        {
+            errorMessage = null;
+
+            kategorijaBus.UpdateKategorija(new Kategorija
+            {
+                IdKategorije = id,
+                NazivKategorije = editNaziv
+            });
+
+            editingId = null;
+            editNaziv = string.Empty;
+            LoadData();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        editNaziv = string.Empty;
+    }
+
+    private async Task ConfirmDelete(int id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Da li ste sigurni da želite obrisati kategoriju?"
+        );
+
+        if (!confirmed) return;
+
+        try
+        {
+            errorMessage = null;
+            kategorijaBus.DeleteKategorija(id);
+            LoadData();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

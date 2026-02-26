@@ -1,0 +1,280 @@
+﻿@page "/korisnici"
+@using BusinessLayer.Abstract
+@using Entities
+
+@inject IKorisnikBusiness korisnikBus
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<PageTitle>Korisnici</PageTitle>
+
+<h1>Korisnici</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-4">
+        <label class="form-label">Search</label>
+        <input class="form-control"
+               placeholder="Naziv ili email..."
+               @bind="SearchText"
+               @bind:event="oninput" />
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label class="form-label">Tip</label>
+        <select class="form-select" @bind="FilterTip">
+            <option value="">Svi</option>
+            <option value="Kandidat">Kandidat</option>
+            <option value="Poslodavac">Poslodavac</option>
+            <option value="Admin">Admin</option>
+        </select>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label class="form-label">Suspendovan</label>
+        <select class="form-select" @bind="FilterSuspend">
+            <option value="">Svi</option>
+            <option value="da">Da</option>
+            <option value="ne">Ne</option>
+        </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+        <label class="form-label">Page size</label>
+        <select class="form-select" @bind="PageSize">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25">25</option>
+        </select>
+    </div>
+</div>
+
+<table class="table text-center align-middle">
+    <thead>
+        <tr>
+            <th>#</th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("NazivKorisnika")'>
+                Naziv @SortIcon("NazivKorisnika")
+            </th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("TipKorisnika")'>
+                Tip @SortIcon("TipKorisnika")
+            </th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("Suspendovan")'>
+                Suspendovan @SortIcon("Suspendovan")
+            </th>
+
+            <th style="cursor:pointer" @onclick='() => SetSort("DatumRegistracije")'>
+                Datum registracije @SortIcon("DatumRegistracije")
+            </th>
+
+            <th>Akcije</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (paged.Count == 0)
+        {
+            <tr><td colspan="6" class="text-muted">Nema rezultata.</td></tr>
+        }
+        else
+        {
+            @for (int i = 0; i < paged.Count; i++)
+            {
+                var k = paged[i];
+                var index = (page - 1) * PageSize + i + 1;
+
+                <tr>
+                    <td>@index</td>
+
+                    <td>
+                        <a href="/korisnik/@k.IdKorisnika" class="fw-bold text-decoration-none">
+                            @k.NazivKorisnika
+                        </a>
+                    </td>
+
+                    <td>@k.TipKorisnika</td>
+                    <td>@(k.Suspendovan ? "Da" : "Ne")</td>
+                    <td>@k.DatumRegistracije.ToString("dd.MM.yyyy")</td>
+
+                    <td>
+                        @if (korisnikBus.IsCurrentUser(k.IdKorisnika))
+                        {
+                            <button class="btn btn-warning btn-sm me-2"
+                                    @onclick="() => Edit(k.IdKorisnika)">
+                                Edit
+                            </button>
+                        }
+
+                        @if (korisnikBus.IsAdmin() && k.TipKorisnika != "Admin")
+                        {
+                            @if (!k.Suspendovan)
+                            {
+                                <button class="btn btn-danger btn-sm"
+                                        @onclick="() => Suspend(k.IdKorisnika)">
+                                    Suspenduj
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-success btn-sm"
+                                        @onclick="() => Unsuspend(k.IdKorisnika)">
+                                    Unsuspenduj
+                                </button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between align-items-center">
+    <div class="text-muted">Total: @filteredCount</div>
+
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(page <= 1)"
+                @onclick="PrevPage">
+            Prev
+        </button>
+
+        <span class="text-muted">Page @(page) / @totalPages</span>
+
+        <button class="btn btn-outline-secondary btn-sm"
+                disabled="@(page >= totalPages)"
+                @onclick="NextPage">
+            Next
+        </button>
+    </div>
+</div>
+
+@code {
+    private List<Korisnik> all = new();
+    private List<Korisnik> paged = new();
+
+    private string? errorMessage;
+
+    private int page = 1;
+    private int pageSize = 10;
+    private int totalPages = 1;
+    private int filteredCount = 0;
+
+    private string sortCol = "DatumRegistracije";
+    private bool sortAsc = false;
+
+    private string _searchText = "";
+    private string SearchText
+    {
+        get => _searchText;
+        set { _searchText = value ?? ""; page = 1; Apply(); }
+    }
+
+    private string _filterTip = "";
+    private string FilterTip
+    {
+        get => _filterTip;
+        set { _filterTip = value ?? ""; page = 1; Apply(); }
+    }
+
+    private string _filterSuspend = "";
+    private string FilterSuspend
+    {
+        get => _filterSuspend;
+        set { _filterSuspend = value ?? ""; page = 1; Apply(); }
+    }
+
+    private int PageSize
+    {
+        get => pageSize;
+        set { pageSize = value; page = 1; Apply(); }
+    }
+
+    protected override void OnInitialized()
+    {
+        all = korisnikBus.GetKorisnici();
+        Apply();
+    }
+
+    private void Apply()
+    {
+        IEnumerable<Korisnik> q = all;
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
+        {
+            var s = SearchText.Trim().ToLower();
+            q = q.Where(x =>
+                (x.NazivKorisnika ?? "").ToLower().Contains(s) ||
+                (x.EmailKorisnika ?? "").ToLower().Contains(s));
+        }
+
+        if (!string.IsNullOrWhiteSpace(FilterTip))
+            q = q.Where(x => (x.TipKorisnika ?? "") == FilterTip);
+
+        if (FilterSuspend == "da")
+            q = q.Where(x => x.Suspendovan);
+        else if (FilterSuspend == "ne")
+            q = q.Where(x => !x.Suspendovan);
+
+        q = (sortCol, sortAsc) switch
+        {
+            ("NazivKorisnika", true) => q.OrderBy(x => x.NazivKorisnika),
+            ("NazivKorisnika", false) => q.OrderByDescending(x => x.NazivKorisnika),
+
+            ("TipKorisnika", true) => q.OrderBy(x => x.TipKorisnika),
+            ("TipKorisnika", false) => q.OrderByDescending(x => x.TipKorisnika),
+
+            ("Suspendovan", true) => q.OrderBy(x => x.Suspendovan),
+            ("Suspendovan", false) => q.OrderByDescending(x => x.Suspendovan),
+
+            ("DatumRegistracije", true) => q.OrderBy(x => x.DatumRegistracije),
+            _ => q.OrderByDescending(x => x.DatumRegistracije),
+        };
+
+        filteredCount = q.Count();
+
+        totalPages = Math.Max(1, (int)Math.Ceiling(filteredCount / (double)PageSize));
+        if (page > totalPages) page = totalPages;
+
+        paged = q.Skip((page - 1) * PageSize).Take(PageSize).ToList();
+    }
+
+    private void SetSort(string col)
+    {
+        if (sortCol == col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = true; }
+        Apply();
+    }
+
+    private string SortIcon(string col) => sortCol == col ? (sortAsc ? "▲" : "▼") : "";
+
+    private void PrevPage() { if (page > 1) { page--; Apply(); } }
+    private void NextPage() { if (page < totalPages) { page++; Apply(); } }
+
+    private void Edit(int id) => Navigation.NavigateTo($"/editkorisnik/{id}");
+
+    private async Task Suspend(int id)
+    {
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Suspendovati korisnika?");
+        if (!confirm) return;
+
+        try { errorMessage = null; korisnikBus.SuspendKorisnik(id); all = korisnikBus.GetKorisnici(); Apply(); }
+        catch (Exception ex) { errorMessage = ex.Message; }
+    }
+
+    private async Task Unsuspend(int id)
+    {
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Ukloniti suspenziju korisniku?");
+        if (!confirm) return;
+
+        try { errorMessage = null; korisnikBus.UnsuspendKorisnik(id); all = korisnikBus.GetKorisnici(); Apply(); }
+        catch (Exception ex) { errorMessage = ex.Message; }
+    }
+}

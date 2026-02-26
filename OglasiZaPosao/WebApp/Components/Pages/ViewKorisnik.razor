@@ -1,0 +1,118 @@
+﻿@page "/korisnik/{id:int}"
+@using BusinessLayer.Abstract
+@using Entities
+
+@inject IKorisnikBusiness korisnikBus
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Korisnik</PageTitle>
+
+<h1>Profil korisnika</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">
+        @errorMessage
+    </div>
+}
+
+@if (korisnik == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="card p-4">
+
+        <div class="mb-3">
+            <label><b>Naziv korisnika:</b></label><br />
+            @korisnik.NazivKorisnika
+        </div>
+
+        <div class="mb-3">
+            <label><b>Email:</b></label><br />
+            @korisnik.EmailKorisnika
+        </div>
+
+        <div class="mb-3">
+            <label><b>Tip korisnika:</b></label><br />
+            @korisnik.TipKorisnika
+        </div>
+
+        <div class="mb-3">
+            <label><b>Suspendovan:</b></label><br />
+            @(korisnik.Suspendovan ? "Da" : "Ne")
+        </div>
+
+        <div class="mb-3">
+            <label><b>Opis:</b></label><br />
+            @korisnik.OpisKorisnika
+        </div>
+
+        <div class="mb-3">
+            <label><b>Veštine:</b></label><br />
+            @korisnik.VestineKorisnika
+        </div>
+
+        <div class="mb-3">
+            <label><b>Datum registracije:</b></label><br />
+            @korisnik.DatumRegistracije.ToString("dd.MM.yyyy")
+        </div>
+
+        @if (korisnikBus.IsCurrentUser(korisnik.IdKorisnika))
+        {
+            <button class="btn btn-warning me-2" @onclick="Edit">
+                Edit
+            </button>
+
+            <button class="btn btn-danger" @onclick="Delete">
+                Delete
+            </button>
+        }
+
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public int id { get; set; }
+
+    private Korisnik? korisnik;
+    private string? errorMessage;
+
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+
+    private void Load()
+    {
+        korisnik = korisnikBus.GetById(id);
+
+        if (korisnik == null || korisnik.IdKorisnika == 0)
+            errorMessage = "Korisnik nije pronađen.";
+    }
+
+    private void Edit()
+    {
+        Navigation.NavigateTo($"/editkorisnik/{id}");
+    }
+
+    private async Task Delete()
+    {
+        var confirm = await JS.InvokeAsync<bool>("confirm", "Da li ste sigurni da želite obrisati nalog?");
+        if (!confirm) return;
+
+        try
+        {
+            korisnikBus.DeleteKorisnik(id);
+            Navigation.NavigateTo("/login");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

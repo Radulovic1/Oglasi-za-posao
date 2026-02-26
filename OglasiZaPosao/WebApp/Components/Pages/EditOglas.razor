@@ -1,0 +1,247 @@
+﻿@page "/editoglas/{id:int}"
+
+@using System.ComponentModel.DataAnnotations
+@using BusinessLayer.Abstract
+@using Entities
+
+@inject IOglasBusiness oglasBus
+@inject IKategorijaBusiness kategorijaBus
+@inject IKorisnikBusiness korisnikBus
+@inject NavigationManager Navigation
+
+<PageTitle>Edit oglas</PageTitle>
+
+<h1>Edit oglas</h1>
+
+@if (!string.IsNullOrEmpty(loadError))
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+else if (!string.IsNullOrEmpty(infoMessage))
+{
+    <div class="alert alert-warning">@infoMessage</div>
+}
+
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (model == null)
+{
+    <div class="alert alert-danger">Oglas nije pronađen.</div>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Naziv pozicije</label>
+            <InputText class="form-control" @bind-Value="model.NazivPozicije" />
+        </div>
+
+        <div class="mb-3">
+            <label>Opis posla</label>
+            <InputTextArea class="form-control" @bind-Value="model.OpisPosla" />
+        </div>
+
+        <div class="mb-3">
+            <label>Datum isteka</label>
+            <InputDate class="form-control" @bind-Value="model.DatumIstekaOglasa" />
+        </div>
+
+        <div class="mb-3">
+            <label>Plata (RSD)</label>
+            <InputNumber class="form-control" @bind-Value="model.Plata" />
+        </div>
+
+        <div class="mb-3">
+            <label>Kategorija</label>
+            <InputSelect class="form-control" @bind-Value="model.IdKategorijaPosla">
+                <option value="0">-- Izaberite kategoriju --</option>
+                @foreach (var k in kategorije)
+                {
+                    <option value="@k.IdKategorije">@k.NazivKategorije</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Status oglasa</label>
+            <InputSelect class="form-control" @bind-Value="model.StatusOglasa">
+                <option value="Aktivan">Aktivan</option>
+                <option value="Zatvoren">Zatvoren</option>
+            </InputSelect>
+        </div>
+
+        @if (!string.IsNullOrEmpty(saveError))
+        {
+            <div class="alert alert-danger">@saveError</div>
+        }
+
+        <button class="btn btn-success" disabled="@(!canSave)">Save</button>
+
+        <button type="button" class="btn btn-secondary ms-2" @onclick="Cancel">
+            Cancel
+        </button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+
+    private bool isLoading = true;
+
+    private string? loadError;
+    private string? saveError;
+    private string? infoMessage;
+
+    private List<Kategorija> kategorije = new();
+
+    private EditModel? model;
+
+    private int currentUserId;
+    private string currentUserRole = "";
+    private bool isAdmin = false;
+    private bool isSuspended = false;
+
+    private bool canSave = false;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            kategorije = kategorijaBus.GetKategorije();
+
+            var current = korisnikBus.GetCurrentUser();
+            currentUserId = current?.IdKorisnika ?? 0;
+            currentUserRole = current?.TipKorisnika ?? "";
+            isAdmin = korisnikBus.IsAdmin();
+            isSuspended = current?.Suspendovan ?? false;
+
+            var oglas = oglasBus.GetById(id);
+            if (oglas == null || oglas.IdOglasa == 0)
+            {
+                loadError = "Oglas nije pronađen.";
+                return;
+            }
+
+            model = new EditModel
+            {
+                NazivPozicije = oglas.NazivPozicije,
+                OpisPosla = oglas.OpisPosla,
+                DatumIstekaOglasa = oglas.DatumIstekaOglasa,
+                Plata = oglas.Plata,
+                IdKategorijaPosla = oglas.IdKategorijaPosla,
+                StatusOglasa = string.IsNullOrWhiteSpace(oglas.StatusOglasa) ? "Aktivan" : oglas.StatusOglasa
+            };
+
+            var isOwnerPoslodavac =
+                string.Equals(currentUserRole, "Poslodavac", StringComparison.OrdinalIgnoreCase)
+                && oglas.IdPoslodavca == currentUserId;
+
+            if (isAdmin)
+            {
+                canSave = true;
+            }
+            else if (isOwnerPoslodavac)
+            {
+                if (isSuspended)
+                {
+                    infoMessage = "Suspendovan korisnik ne može mijenjati oglas (ali može brisati).";
+                    canSave = false;
+                }
+                else
+                {
+                    canSave = true;
+                }
+            }
+            else
+            {
+                infoMessage = "Nemate dozvolu da mijenjate ovaj oglas.";
+                canSave = false;
+            }
+        }
+        catch
+        {
+            loadError = "Greška pri učitavanju oglasa.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void Save()
+    {
+        saveError = null;
+
+        if (!canSave)
+        {
+            saveError = "Nemate dozvolu.";
+            return;
+        }
+
+        if (model == null)
+            return;
+
+        if (model.IdKategorijaPosla <= 0)
+        {
+            saveError = "Morate izabrati kategoriju.";
+            return;
+        }
+
+        try
+        {
+            var entity = new Oglas
+            {
+                IdOglasa = id,
+                NazivPozicije = model.NazivPozicije,
+                OpisPosla = model.OpisPosla,
+                DatumIstekaOglasa = model.DatumIstekaOglasa,
+                Plata = model.Plata,
+                IdKategorijaPosla = model.IdKategorijaPosla,
+                StatusOglasa = model.StatusOglasa
+            };
+
+            oglasBus.UpdateOglas(entity, currentUserId, currentUserRole);
+
+            Navigation.NavigateTo($"/oglas/{id}");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            saveError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            saveError = ex.Message;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo($"/oglas/{id}");
+    }
+
+    public class EditModel
+    {
+        [Required(ErrorMessage = "Naziv pozicije je obavezan")]
+        public string? NazivPozicije { get; set; }
+
+        [Required(ErrorMessage = "Opis posla je obavezan")]
+        public string? OpisPosla { get; set; }
+
+        [Required(ErrorMessage = "Datum isteka je obavezan")]
+        public DateTime DatumIstekaOglasa { get; set; }
+
+        [Range(0.01, double.MaxValue, ErrorMessage = "Plata mora biti veća od 0.")]
+        public decimal Plata { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Morate izabrati kategoriju.")]
+        public int IdKategorijaPosla { get; set; }
+
+        [Required]
+        public string StatusOglasa { get; set; } = "Aktivan";
+    }
+}
